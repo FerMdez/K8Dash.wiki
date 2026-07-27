@@ -1,0 +1,96 @@
+# ❓ Preguntas frecuentes (FAQ)
+
+---
+
+### ¿Qué es K8Dash?
+
+Un dashboard web ligero para observar y operar clusters de Kubernetes desde el navegador. Es una
+alternativa mejorada al *Kubernetes Dashboard* oficial, empaquetada como un único binario /
+imagen Docker minúscula.
+
+### ¿Necesito instalar algo en el cluster?
+
+No es obligatorio. Puedes ejecutarlo **fuera** del cluster (con [Docker](Instalacion-Docker) o
+el [binario](Instalacion-Binario)) apuntando a tu kubeconfig, o **dentro** del cluster
+([Kubernetes](Instalacion-Kubernetes)). Para ver métricas de uso conviene tener
+`metrics-server`, pero es opcional.
+
+### ¿Cuál es la forma más rápida de probarlo?
+
+Con Docker en una sola línea; ver el [Inicio rápido](Inicio-rapido).
+
+### ¿En qué sistemas operativos funciona?
+
+El servidor puede ejecutarse en Linux, Windows o MacOS (imagen Docker multi-arch amd64/arm64 y binarios de Linux). La
+**interfaz web** funciona en cualquier navegador moderno de escritorio o móvil, y puede
+**instalarse como PWA** en Windows, macOS, Linux, Android e iOS.
+
+### ¿Está en español?
+
+Sí. La interfaz está disponible en **español e inglés**, con selector de idioma. Esta Wiki
+también está en español.
+
+### ¿Es seguro? ¿Puedo exponerlo a Internet?
+
+K8Dash hereda **exactamente** los permisos del kubeconfig/ServiceAccount con el que se ejecuta.
+Incluye [autenticación opcional](Autenticacion) (usuario/contraseña u OIDC) con protección
+contra fuerza bruta. **No lo expongas a Internet sin activar la autenticación y servirlo tras
+[HTTPS](Exposicion-Ingress).**
+
+### ¿Cómo controlo qué puede hacer K8Dash en mi cluster?
+
+Limitando el **RBAC** del kubeconfig o del `ClusterRole` del manifiesto de despliegue. Si quitas
+los verbos de escritura (`create`/`update`/`delete`), K8Dash pasa a ser de solo lectura para
+esos recursos.
+
+### ¿Puedo ver los logs y abrir una terminal en los pods?
+
+Sí: [logs en tiempo real](Acciones-interactivas) (por pod o agregados de un workload) y
+**terminal interactivo** (`kubectl exec`) contra el contenedor de cada pod.
+
+### ¿Puedo editar recursos, no solo verlos?
+
+Sí. Puedes escalar, reiniciar, eliminar, editar Secrets y **editar el manifiesto YAML** de casi
+cualquier recurso (incluidos CRDs), siempre que tus permisos RBAC lo permitan. Ver
+[Acciones interactivas](Acciones-interactivas).
+
+### ¿Soporta Helm?
+
+Sí, releases de **Helm v3**: listar, inspeccionar (valores, manifiesto, notas, historial,
+recursos), hacer **rollback** y **desinstalar**.
+
+### ¿Cómo cambio el puerto por defecto?
+
+Con la variable `K8DASH_ADDR` (por defecto `:8080`). Ver [Configuración](Configuracion).
+
+### ¿Cómo actualizo a una versión nueva?
+
+- **Docker:** vuelve a hacer `docker pull` del tag deseado y reinicia el contenedor.
+- **Kubernetes:** `kubectl -n k8dash rollout restart deployment/k8dash` (si usas `latest`) o
+  `set image` a un tag concreto.
+- **Binario:** descarga el nuevo binario desde las releases y sustitúyelo.
+
+La sección **"Información"** del dashboard te avisa cuando hay una versión más reciente.
+
+### ¿Puedo fijar una versión concreta?
+
+Sí. Además de `latest`, cada release publica su tag semántico (`vX.Y.Z`). En producción es
+recomendable **fijar la versión**.
+
+### ¿Cómo verifico que el binario descargado es auténtico?
+
+Comparando su **checksum SHA-256** con el fichero `SHA256SUMS.txt` de la release. Ver
+[Verificar la integridad del binario](Verificar-Integridad).
+
+### He activado el login y me he quedado fuera. ¿Qué hago?
+
+Arranca con `K8DASH_AUTH_DISABLED=1` para recuperar el acceso sin login y reconfigurarlo. Ver
+[Configuración](Configuracion).
+
+### ¿Qué licencia tiene?
+
+Creative Commons Attribution-NonCommercial-ShareAlike (**CC BY-NC-SA**).
+
+### ¿Dónde reporto un problema o sugerencia?
+
+En el [repositorio del proyecto](https://github.com/FerMdez/K8Dash/issues).
