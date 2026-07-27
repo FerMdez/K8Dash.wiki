@@ -47,6 +47,7 @@ Para el resto de escenarios (Kubernetes, binario, autenticación, etc.), sigue l
 - 🎛️ [Configuración del dashboard](Configuracion-Dashboard) - opciones de la interfaz (tema, idioma, notificaciones...).
 - ⚙️ [Configuración (variables de entorno)](Configuracion) - puertos, kubeconfig, namespaces...
 - 🔒 [Autenticación (login opcional)](Autenticacion) - usuario/contraseña u OIDC/OAuth2, con ejemplos por proveedor.
+- 🛡️ [Seguridad](Seguridad) - CORS, cabeceras de seguridad, proxies de confianza, anti-CSRF y duración de sesiones.
 - 🌐 [Exposición con Ingress y TLS](Exposicion-Ingress) - publicar el dashboard con HTTPS.
 
 ### Uso del dashboard

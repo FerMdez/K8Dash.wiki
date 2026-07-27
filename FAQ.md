@@ -34,8 +34,30 @@ también está en español.
 
 K8Dash hereda **exactamente** los permisos del kubeconfig/ServiceAccount con el que se ejecuta.
 Incluye [autenticación opcional](Autenticacion) (usuario/contraseña u OIDC) con protección
-contra fuerza bruta. **No lo expongas a Internet sin activar la autenticación y servirlo tras
+contra fuerza bruta, protección **anti-CSRF**, **cabeceras de seguridad** (CSP,
+anti-clickjacking, HSTS) y **CORS configurable** (ver [Seguridad](Seguridad)).
+**No lo expongas a Internet sin activar la autenticación y servirlo tras
 [HTTPS](Exposicion-Ingress).**
+
+### ¿Tengo que cambiar algo al actualizar a la última versión?
+
+**No.** Los valores por defecto de las nuevas opciones de seguridad reproducen el
+comportamiento anterior allí donde hacerlo no supone un riesgo directo, así que tu
+instalación seguirá funcionando igual. Aun así, si expones el dashboard, conviene revisar la
+[lista de comprobación para producción](Seguridad).
+
+### ¿Se me va a cerrar la sesión cada 12 horas?
+
+Solo si dejas de usar el dashboard. Las sesiones **se renuevan automáticamente** mientras
+trabajas, así que en la práctica caducan tras 12 h de **inactividad**. Puedes cambiarlo con
+`K8DASH_SESSION_TTL` (incluido `0` para volver a sesiones que no caducan).
+
+### Mis scripts que llaman a la API, ¿seguirán funcionando con la protección anti-CSRF?
+
+Sí. En el modo por defecto (`auto`), el token solo se exige a peticiones que provienen de un
+**navegador**. Los clientes programáticos (`curl`, scripts, integraciones de CI) no se ven
+afectados. Si activas `K8DASH_CSRF=on`, deberás enviar la cabecera `X-CSRF-Token`; hay un
+ejemplo con `curl` en [Seguridad](Seguridad).
 
 ### ¿Cómo controlo qué puede hacer K8Dash en mi cluster?
 

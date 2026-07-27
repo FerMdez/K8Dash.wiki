@@ -51,11 +51,33 @@ aleatorio). Nunca se guarda en claro.
 
 ### Protección contra fuerza bruta
 
-- Tras **5 intentos fallidos** desde una misma IP, el login se **bloquea 5 minutos**
+Actúa en **dos niveles** complementarios:
+
+| Nivel | Umbral | Bloqueo |
+|-------|--------|---------|
+| **Por IP** | 5 intentos fallidos desde la misma dirección | 5 min, duplicándose en cada fallo posterior (hasta 24 h) |
+| **Global por cuenta** | 15 fallos contra el mismo usuario desde **cualquier** origen | 5 min, duplicándose (hasta 1 h) |
+
+- El nivel **global** cierra el vector de repartir el ataque entre muchas direcciones IP.
+- Un login correcto **reinicia ambos contadores**.
+- La pantalla de acceso muestra una cuenta atrás y deshabilita el formulario durante el bloqueo
   (respuesta HTTP `429` con cabecera `Retry-After`).
-- Cada intento fallido posterior **duplica** el tiempo de espera (5 → 10 → 20 → 40 min..., hasta
-  un máximo de 24 h). Un login correcto **reinicia** el contador.
-- La pantalla de acceso muestra una cuenta atrás y deshabilita el formulario durante el bloqueo.
+
+> 🔀 Para que el bloqueo por IP identifique correctamente al cliente cuando hay un proxy
+> delante, declara su red en `K8DASH_TRUSTED_PROXIES` (ver [Seguridad](Seguridad)).
+
+### Cambiar la contraseña o el usuario
+
+Los cambios sensibles exigen confirmar la **contraseña actual**:
+
+- cambiar la contraseña,
+- cambiar el nombre de usuario,
+- **desactivar** la autenticación,
+- migrar a **OIDC**.
+
+El campo **Contraseña actual** aparece automáticamente en el formulario cuando el método
+activo es usuario y contraseña. Así, aunque alguien robara tu cookie de sesión, no podría
+cambiar tus credenciales ni dejarte fuera del dashboard.
 
 ---
 
@@ -71,10 +93,16 @@ automático (lee `<issuer>/.well-known/openid-configuration`), por lo que solo n
 1. El usuario pulsa "Iniciar sesión con el proveedor" y K8Dash lo **redirige al IdP**.
 2. El usuario se autentica en el IdP y este **vuelve** a K8Dash (a la *redirect URL*) con un
    código.
-3. K8Dash **canjea** el código por tokens (canal seguro servidor-a-servidor), **valida** el
-   `id_token` (issuer, audience, expiración y `nonce`) y comprueba las **listas blancas**
-   (emails/grupos) si las has definido.
+3. K8Dash **canjea** el código por tokens (canal seguro servidor-a-servidor) y **valida** el
+   `id_token`:
+   - **verifica su firma criptográfica** contra el **JWKS** publicado por el proveedor,
+   - comprueba `issuer`, `audience`, expiración y `nonce`,
+   - aplica las **listas blancas** (emails/grupos) si las has definido.
 4. Si todo es correcto, se crea la sesión.
+
+> 🔐 **Requisito:** la **Issuer URL debe usar `https://`**. Solo se admite `http://` hacia
+> `localhost` (desarrollo). Si tu IdP interno no tiene TLS y aceptas el riesgo, puedes
+> arrancar con `K8DASH_OIDC_ALLOW_INSECURE_ISSUER=1` (ver [Seguridad](Seguridad)).
 
 ### Opciones del formulario OIDC
 
@@ -259,13 +287,45 @@ Por defecto, **cualquier** usuario que autentique tu IdP puede entrar. Para limi
 
 ## Duración de la sesión
 
-- Una vez iniciada sesión en un navegador, la **sesión permanece abierta** (cookie firmada con
-  HMAC-SHA256, `HttpOnly`, y `Secure` bajo HTTPS) hasta que cierres sesión manualmente.
+- Las sesiones caducan a las **12 h** y se **renuevan automáticamente** mientras usas el
+  dashboard: en la práctica, solo se cierran tras 12 h de **inactividad**.
+- Puedes ajustarlo con `K8DASH_SESSION_TTL` (p. ej. `8h`, `30m`). El valor `0` mantiene el
+  comportamiento de versiones anteriores: sesiones que **no caducan**.
+- La cookie va firmada con HMAC-SHA256, es `HttpOnly` y `SameSite=Lax`, y se marca `Secure`
+  bajo HTTPS.
 - Cada navegador nuevo pedirá credenciales la primera vez.
 
-> La cookie se marca como `Secure` automáticamente cuando la petición llega por HTTPS
-> (directamente o a través de un proxy que fije `X-Forwarded-Proto: https`). **Sirve el
-> dashboard tras TLS en producción.**
+### Cerrar todas las sesiones
+
+En **Configuración → Seguridad y acceso** dispones del botón **Cerrar todas las sesiones**:
+invalida de golpe todas las sesiones abiertas en cualquier navegador, dispositivo y réplica
+del dashboard. **Tu sesión actual se conserva.**
+
+Úsalo si sospechas que una cookie ha sido robada o si alguien ha dejado la sesión abierta en
+un equipo compartido.
+
+> La cookie se marca como `Secure` cuando la petición llega por HTTPS (directamente o a
+> través de un **proxy de confianza** que fije `X-Forwarded-Proto: https`; ver
+> `K8DASH_TRUSTED_PROXIES` en [Seguridad](Seguridad)). **Sirve el dashboard tras TLS en
+> producción.**
+
+---
+
+## Proteger la configuración inicial
+
+Mientras la autenticación **aún no está configurada**, cualquiera con acceso de red podría
+activarla con sus propias credenciales. Para blindar esa ventana, arranca K8Dash con:
+
+```bash
+export K8DASH_SETUP_TOKEN="$(openssl rand -hex 24)"
+```
+
+El formulario de **Seguridad y acceso** pedirá entonces ese token antes de permitir
+configurar la autenticación por primera vez. Puedes retirar la variable una vez el login
+esté activo.
+
+> Si no defines esta variable, la configuración inicial funciona igual que en versiones
+> anteriores.
 
 ---
 
@@ -284,6 +344,11 @@ Por defecto, **cualquier** usuario que autentique tu IdP puede entrar. Para limi
 |---------|---------------------------|
 | *"el emisor del token no coincide"* | La **Issuer URL** no coincide con el `iss` del token. Cópiala tal cual del *discovery* del IdP (respeta o quita la barra final según indique). |
 | *"la audiencia del token no coincide"* | El **Client ID** de K8Dash no coincide con el registrado en el IdP. |
+| *"La Issuer URL debe usar https://"* | Por seguridad se exige TLS en el *issuer*. Usa `https://`, o `K8DASH_OIDC_ALLOW_INSECURE_ISSUER=1` si es un IdP interno sin TLS y aceptas el riesgo. |
+| *"no se pudo verificar la firma del token del proveedor"* | El IdP no publica un `jwks_uri` alcanzable, o usa un algoritmo no soportado. Comprueba que el *discovery* incluya `jwks_uri` y que K8Dash pueda acceder a esa URL. Como último recurso: `K8DASH_OIDC_SKIP_SIGNATURE_VERIFY=1`. |
+| *"el issuer publicado por el proveedor no coincide"* | El campo `issuer` del documento de *discovery* difiere del configurado. Copia exactamente el que publica el IdP. |
+| *"el nonce del token no coincide"* | El IdP no devuelve el claim `nonce`. Asegúrate de que lo propague en el `id_token`. |
+| *"el flujo de acceso ha caducado"* | Han pasado más de 10 min entre iniciar el login y volver del IdP. Vuelve a intentarlo. |
 | Redirección falla / *redirect_uri mismatch* | La **Redirect URI** registrada en el IdP no es exactamente `https://TU-DOMINIO/api/auth/oidc/callback`. |
 | No se aplica el filtro por **grupos** | Falta el scope `groups` o el claim tiene otro nombre: ajústalo en **Claim de grupos**. |
 | *"no se pudo contactar con el proveedor"* | El servidor de K8Dash no alcanza el *issuer* (red/DNS/firewall) o el *discovery* no responde. |
@@ -294,5 +359,6 @@ Más ayuda en [Solución de problemas](Solucion-de-Problemas).
 
 ## Siguiente paso
 
+- Endurece el servidor (CORS, cabeceras, CSRF, sesiones): [🛡️ Seguridad](Seguridad).
 - Sirve el dashboard con HTTPS y dominio propio: [Exposición con Ingress y TLS](Exposicion-Ingress).
 - Otras preferencias de la interfaz: [Configuración del dashboard](Configuracion-Dashboard).

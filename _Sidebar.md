@@ -16,6 +16,7 @@
 - [🎛️ Configuración del dashboard](Configuracion-Dashboard)
 - [⚙️ Variables de entorno](Configuracion)
 - [🔒 Autenticación](Autenticacion)
+- [🛡️ Seguridad](Seguridad)
 - [🌐 Ingress y TLS](Exposicion-Ingress)
 
 **Uso**

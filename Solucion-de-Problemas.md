@@ -15,6 +15,73 @@ Errores comunes al instalar o usar K8Dash y cómo resolverlos.
 
 ---
 
+## Error "falta el token anti-CSRF" o "el token anti-CSRF no coincide"
+
+Aparece al pulsar un botón que modifica algo (eliminar, escalar, guardar...).
+
+- **Causa más común:** la pestaña llevaba mucho tiempo abierta y el token caducó.
+  **Recarga la página** (`F5`) y repite la acción.
+- Si usas un **proxy** delante, asegúrate de que **no está filtrando cookies** ni la
+  cabecera `X-CSRF-Token`. Si tu proxy limita las cabeceras permitidas, añádela.
+- Si accedes por una **URL distinta** a la habitual (p. ej. por IP en lugar de por el
+  dominio), la cookie no viaja. Usa siempre el mismo origen.
+- Como último recurso puedes desactivar la comprobación con `K8DASH_CSRF=off`, aunque
+  reduce la protección (ver [Seguridad](Seguridad)).
+
+---
+
+## Error "origen no permitido para esta operación"
+
+Has restringido `K8DASH_CORS_ORIGINS` y estás accediendo al dashboard por un dominio o
+esquema que no está en la lista.
+
+- Comprueba en la barra del navegador **por qué URL exacta** estás entrando.
+- Añádela a la lista o accede por el dominio configurado:
+
+```bash
+export K8DASH_CORS_ORIGINS="https://dashboard.example.com, https://otro.example.com"
+```
+
+---
+
+## Mi sesión se cierra sola / me pide login constantemente
+
+- Las sesiones caducan tras **12 h de inactividad** por defecto. Ajústalo con
+  `K8DASH_SESSION_TTL` (p. ej. `24h`, o `0` para que no caduquen).
+- Si te lo pide **en cada recarga**, probablemente la cookie no se esté guardando:
+  - Sirve el dashboard tras **HTTPS**, o
+  - comprueba que tu proxy **no está eliminando** las cabeceras `Set-Cookie`.
+- Si accedes alternando entre el dominio y la IP, cada origen tiene sus propias cookies.
+
+---
+
+## El bloqueo por fuerza bruta afecta a todos los usuarios a la vez
+
+Sucede cuando K8Dash está **detrás de un proxy** cuya red no ha sido declarada: todos los
+intentos parecen venir de la misma IP (la del proxy).
+
+Declara la red de tu Ingress/balanceador:
+
+```bash
+export K8DASH_TRUSTED_PROXIES="10.42.0.0/16"
+```
+
+Ver [Seguridad](Seguridad).
+
+---
+
+## El dashboard no se muestra dentro de un iframe
+
+Por defecto se envía `X-Frame-Options: DENY` y una CSP con `frame-ancestors 'none'` para
+evitar ataques de *clickjacking*. Si necesitas incrustarlo en tu portal interno:
+
+```bash
+export K8DASH_FRAME_OPTIONS="SAMEORIGIN"
+export K8DASH_CSP="default-src 'self'; frame-ancestors 'self' https://tu-portal.example.com"
+```
+
+---
+
 ## No se ven las métricas de CPU/memoria
 
 Es lo más habitual y **no es un fallo de K8Dash**: falta `metrics-server` en el cluster.

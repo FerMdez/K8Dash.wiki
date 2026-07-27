@@ -62,7 +62,14 @@ asociados, pods relacionados, condiciones y métricas.
 ## 🔐 Seguridad
 
 - **Autenticación integrada opcional:** usuario/contraseña (PBKDF2-HMAC-SHA256) u
-  OIDC/OAuth2 con proveedor externo, con protección contra fuerza bruta.
+  OIDC/OAuth2 con proveedor externo (con verificación de la firma del `id_token` contra el
+  JWKS), protección contra fuerza bruta **por IP y por cuenta**, sesiones con caducidad y
+  renovación automática, y **revocación global** de todas las sesiones abiertas.
+- **Endurecimiento del servidor configurable:** política **CORS** a medida (orígenes,
+  métodos y cabeceras), **cabeceras de seguridad** (CSP, `X-Frame-Options`, `nosniff`,
+  HSTS, `Referrer-Policy`, `Permissions-Policy`), **proxies de confianza** para las
+  cabeceras `X-Forwarded-*` y protección **anti-CSRF** en todas las operaciones de
+  escritura. Ver [Seguridad](Seguridad).
 - **Contenedor endurecido:** imagen `distroless` sin shell, ejecutada como usuario no-root,
   con sistema de ficheros de solo lectura.
 - K8Dash hereda **exactamente** los permisos del kubeconfig o ServiceAccount con el que se ejecuta.
