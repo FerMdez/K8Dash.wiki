@@ -44,7 +44,7 @@ without enabling authentication and serving it behind [HTTPS](EN-Ingress-Exposur
 
 **No.** The defaults of the new security options reproduce the previous behaviour wherever doing
 so poses no direct risk, so your installation will keep working the same. Even so, if you expose
-the dashboard, it is worth reviewing the [production checklist](EN-Security).
+the dashboard, it is worth reviewing the [production checklist](EN-Production-Deployment).
 
 ### Will my session close every 12 hours?
 

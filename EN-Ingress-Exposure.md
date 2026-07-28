@@ -9,6 +9,9 @@ an `Ingress` resource.
 > 🔒 **Before exposing it**, enable [authentication](EN-Authentication). Do not publish the
 > dashboard on the Internet without an access layer.
 
+> 🚀 If this exposure is for a **production** environment, review the full checklist first:
+> **[Production deployment](EN-Production-Deployment)**.
+
 ---
 
 ## Requirements
@@ -80,6 +83,9 @@ And browse to **https://dashboard.example.com**.
   `X-Forwarded-Proto: https` header to the backend.
 - **Other controllers (Traefik, HAProxy...):** adapt the *annotations* to your controller,
   keeping the timeouts and WebSocket support.
+- **Declare your Ingress as a trusted proxy:** set `K8DASH_TRUSTED_PROXIES` to the controller's
+  network so that `X-Forwarded-*` headers are honoured (see [Security](EN-Security)).
+- **Restrict CORS to your domain** with `K8DASH_CORS_ORIGINS` once you have the final host.
 
 ---
 
@@ -92,3 +98,11 @@ kubectl -n k8dash port-forward svc/k8dash 8080:80
 ```
 
 Open **http://localhost:8080**.
+
+---
+
+## Next step
+
+- Complete production checklist: [🚀 Production deployment](EN-Production-Deployment).
+- Harden the server: [🛡️ Security](EN-Security).
+- WebSockets failing? [🩺 Troubleshooting](EN-Troubleshooting).

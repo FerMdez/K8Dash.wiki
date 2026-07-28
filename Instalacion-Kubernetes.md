@@ -92,6 +92,12 @@ Si usas un tag fijo, cambia la imagen al nuevo tag con `set image` (ver arriba).
   no desees permitir.
 - Para la [autenticación integrada](Autenticacion), K8Dash necesita permiso `create`/`update`
   sobre `secrets` en su propio namespace (ya incluido en el manifiesto).
+- Añade una **`NetworkPolicy`** que restrinja qué orígenes pueden alcanzar el pod del
+  dashboard.
+
+> 🚀 Para un despliegue **de producción**, repasa la lista de comprobación completa (RBAC,
+> HTTPS, endurecimiento y versionado) en
+> **[Despliegue en producción](Despliegue-Produccion)**.
 
 ---
 
@@ -109,4 +115,5 @@ Esto elimina el namespace `k8dash` y todos sus recursos asociados.
 
 - Publica el dashboard con dominio y HTTPS: [Exposición con Ingress y TLS](Exposicion-Ingress).
 - Protege el acceso: [Autenticación](Autenticacion).
+- Lista de comprobación para producción: [🚀 Despliegue en producción](Despliegue-Produccion).
 - ¿Problemas? [Solución de problemas](Solucion-de-Problemas).

@@ -134,4 +134,5 @@ docker build --build-arg BIN=k8dash-arm64 -t k8dash:arm64 .
 ## Siguiente paso
 
 - Ajusta opciones en [Configuración](Configuracion).
+- Prepáralo para producción: [🚀 Despliegue en producción](Despliegue-Produccion).
 - Aprende a usarlo en la [Guía de uso del dashboard](Uso-del-Dashboard).

@@ -4,6 +4,10 @@
 - [🇪🇸 Español](Home)
 - [🇬🇧 English](EN-Home)
 
+**📚 Documentación web / Web docs**
+- [🇪🇸 k8dash.fermdez.net/docs/es](https://k8dash.fermdez.net/docs/es/)
+- [🇬🇧 k8dash.fermdez.net/docs/en](https://k8dash.fermdez.net/docs/en/)
+
 ---
 
 #### 🇪🇸 Español
@@ -26,6 +30,7 @@
 - [🔒 Autenticación](Autenticacion)
 - [🛡️ Seguridad](Seguridad)
 - [🌐 Ingress y TLS](Exposicion-Ingress)
+- [🚀 Despliegue en producción](Despliegue-Produccion)
 
 **Uso**
 - [🖥️ Guía del dashboard](Uso-del-Dashboard)
@@ -57,6 +62,7 @@
 - [🔒 Authentication](EN-Authentication)
 - [🛡️ Security](EN-Security)
 - [🌐 Ingress and TLS](EN-Ingress-Exposure)
+- [🚀 Production deployment](EN-Production-Deployment)
 
 **Usage**
 - [🖥️ Dashboard guide](EN-Dashboard-Guide)

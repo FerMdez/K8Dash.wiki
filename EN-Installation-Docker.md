@@ -124,10 +124,15 @@ docker compose up -d
 > 🔒 If you are going to expose the dashboard beyond your own machine, enable
 > [authentication](EN-Authentication) and serve it behind [HTTPS](EN-Ingress-Exposure).
 
+> 🚀 For **production** use, follow the [Production deployment](EN-Production-Deployment)
+> checklist: pin the version, harden the container with environment variables and publish it
+> behind TLS.
+
 ---
 
 ## Next steps
 
 - Customise the behaviour in [Configuration](EN-Configuration).
+- Get it production-ready: [🚀 Production deployment](EN-Production-Deployment).
 - Learn how to use it in the [Dashboard user guide](EN-Dashboard-Guide).
 - Having trouble? See [Troubleshooting](EN-Troubleshooting).

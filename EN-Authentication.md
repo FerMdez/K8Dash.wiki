@@ -9,6 +9,9 @@ it, the application works with no login.
 > ⚠️ **Recommendation:** if you are going to expose the dashboard beyond your own machine (or to
 > the Internet), **always** enable authentication and serve it behind [HTTPS](EN-Ingress-Exposure).
 
+> 🚀 Production rollout? Follow the complete checklist in
+> **[Production deployment](EN-Production-Deployment)**.
+
 > ℹ️ The authentication configuration is **persisted on the server** (Kubernetes Secret
 > `k8dash-auth`), so it is **global** for the whole dashboard and survives pod restarts. It
 > requires RBAC `create`/`update` permission on `secrets` in the dashboard namespace (included
@@ -362,4 +365,5 @@ More help in [Troubleshooting](EN-Troubleshooting).
 
 - Harden the server (CORS, headers, CSRF, sessions): [🛡️ Security](EN-Security).
 - Serve the dashboard with HTTPS and your own domain: [Exposure with Ingress and TLS](EN-Ingress-Exposure).
+- Complete checklist: [🚀 Production deployment](EN-Production-Deployment).
 - Other interface preferences: [Dashboard settings](EN-Dashboard-Settings).

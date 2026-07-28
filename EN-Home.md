@@ -13,6 +13,11 @@ the application.
 > ℹ️ This Wiki is generated and published **automatically** with every new release, so it is
 > always in sync with the latest version of K8Dash.
 
+> 📚 **Prefer a nicer reading experience?** The same content is available as a browsable
+> website, with a sidebar index and page navigation:
+> **[k8dash.fermdez.net/docs/en](https://k8dash.fermdez.net/docs/en/)**
+> (ES: **[k8dash.fermdez.net/docs/es](https://k8dash.fermdez.net/docs/es/)**).
+
 ---
 
 ## 🚀 Get started in 1 minute
@@ -51,6 +56,7 @@ For every other scenario (Kubernetes, binary, authentication, etc.), follow the 
 - 🔒 [Authentication (optional login)](EN-Authentication) - username/password or OIDC/OAuth2, with per-provider examples.
 - 🛡️ [Security](EN-Security) - CORS, security headers, trusted proxies, anti-CSRF and session lifetimes.
 - 🌐 [Exposure with Ingress and TLS](EN-Ingress-Exposure) - publish the dashboard over HTTPS.
+- 🚀 **[Production deployment](EN-Production-Deployment)** - a **checklist** summarising every recommendation in the Wiki.
 
 ### Using the dashboard
 - 🖥️ [Dashboard user guide](EN-Dashboard-Guide) - a complete tour of every section.

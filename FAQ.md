@@ -47,7 +47,7 @@ anti-clickjacking, HSTS) y **CORS configurable** (ver [Seguridad](Seguridad)).
 **No.** Los valores por defecto de las nuevas opciones de seguridad reproducen el
 comportamiento anterior allí donde hacerlo no supone un riesgo directo, así que tu
 instalación seguirá funcionando igual. Aun así, si expones el dashboard, conviene revisar la
-[lista de comprobación para producción](Seguridad).
+[lista de comprobación para producción](Despliegue-Produccion).
 
 ### ¿Se me va a cerrar la sesión cada 12 horas?
 

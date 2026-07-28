@@ -124,10 +124,15 @@ docker compose up -d
 > 🔒 Si vas a exponer el dashboard más allá de tu equipo, activa la
 > [autenticación](Autenticacion) y sírvelo tras [HTTPS](Exposicion-Ingress).
 
+> 🚀 Para un uso **en producción**, sigue la lista de comprobación de
+> [Despliegue en producción](Despliegue-Produccion): fijar la versión, endurecer el contenedor
+> con variables de entorno y publicarlo tras TLS.
+
 ---
 
 ## Siguiente paso
 
 - Personaliza el comportamiento en [Configuración](Configuracion).
+- Prepáralo para producción: [🚀 Despliegue en producción](Despliegue-Produccion).
 - Aprende a usarlo en la [Guía de uso del dashboard](Uso-del-Dashboard).
 - ¿Problemas? Consulta [Solución de problemas](Solucion-de-Problemas).

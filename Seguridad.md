@@ -38,6 +38,11 @@ K8DASH_SESSION_TTL=8h
 K8DASH_SETUP_TOKEN="<token largo y aleatorio>"
 ```
 
+> 🚀 ¿Vas a poner K8Dash en producción? Sigue la guía completa
+> **[Despliegue en producción](Despliegue-Produccion)**: reúne en una sola lista de
+> comprobación estas variables junto con el resto de recomendaciones (HTTPS, RBAC,
+> `NetworkPolicy`, versionado…).
+
 ---
 
 ## 🌐 CORS
@@ -339,6 +344,10 @@ bloqueo (respuesta HTTP `429` con cabecera `Retry-After`).
 
 ## ✅ Lista de comprobación para producción
 
+> 🚀 Esta lista cubre los puntos de **seguridad del servidor**. La versión ampliada, que
+> incluye además exposición, RBAC, versionado y verificación posterior, está en
+> **[Despliegue en producción](Despliegue-Produccion)**.
+
 - [ ] **Autenticación activada** ([Autenticación](Autenticacion)).
 - [ ] Dashboard servido **tras HTTPS** ([Exposición con Ingress y TLS](Exposicion-Ingress)).
 - [ ] `K8DASH_CORS_ORIGINS` restringido a tu dominio.
@@ -379,6 +388,7 @@ curl -I https://dashboard.example.com/
 
 ## Siguiente paso
 
+- Lista de comprobación integral: [🚀 Despliegue en producción](Despliegue-Produccion).
 - Configurar el login: [Autenticación](Autenticacion).
 - Resto de variables de arranque: [Configuración](Configuracion).
 - Publicar el dashboard con TLS: [Exposición con Ingress y TLS](Exposicion-Ingress).

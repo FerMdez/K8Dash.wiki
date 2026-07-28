@@ -133,4 +133,5 @@ docker build --build-arg BIN=k8dash-arm64 -t k8dash:arm64 .
 ## Next steps
 
 - Tune the options in [Configuration](EN-Configuration).
+- Get it production-ready: [🚀 Production deployment](EN-Production-Deployment).
 - Learn how to use it in the [Dashboard user guide](EN-Dashboard-Guide).

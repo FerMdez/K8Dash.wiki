@@ -141,6 +141,10 @@ export K8DASH_SETUP_TOKEN="$(openssl rand -hex 24)"
 👉 Explicación completa de cada una, con ejemplos y casos de uso, en
 [🛡️ Seguridad](Seguridad).
 
+🚀 Para ver **todas** estas variables en su contexto, junto con el resto de recomendaciones
+(HTTPS, RBAC, `NetworkPolicy`, versionado y verificación posterior), consulta
+[**Despliegue en producción**](Despliegue-Produccion).
+
 ---
 
 ## Ejemplos por método de instalación
