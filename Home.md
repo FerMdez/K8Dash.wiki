@@ -1,5 +1,7 @@
 # ⎈ K8Dash - Wiki
 
+**🌐 Idioma:** Español · [English](EN-Home)
+
 Bienvenido a la Wiki oficial de **K8Dash**, un dashboard web **moderno, rápido y ligero**
 para clusters de Kubernetes: una alternativa al *Kubernetes Dashboard* oficial con una
 interfaz mejorada, métricas en tiempo real y un único binario sin dependencias externas.

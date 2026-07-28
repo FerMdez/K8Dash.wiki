@@ -1,5 +1,7 @@
 # 🩺 Solución de problemas
 
+**🌐 Idioma:** Español · [English](EN-Troubleshooting)
+
 Errores comunes al instalar o usar K8Dash y cómo resolverlos.
 
 ---

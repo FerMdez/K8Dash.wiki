@@ -1,5 +1,7 @@
 # ⚙️ Configuración (variables de entorno)
 
+**🌐 Idioma:** Español · [English](EN-Configuration)
+
 K8Dash se configura al **arrancar** mediante **variables de entorno**. No necesita ningún
 fichero de configuración: todos los ajustes de arranque se controlan con las variables de esta
 página.

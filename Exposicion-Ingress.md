@@ -1,5 +1,7 @@
 # 🌐 Exposición con Ingress y TLS
 
+**🌐 Idioma:** Español · [English](EN-Ingress-Exposure)
+
 Cuando despliegas K8Dash [dentro del cluster](Instalacion-Kubernetes), lo habitual es querer
 acceder a él con un **dominio propio y HTTPS**, en lugar de usar `port-forward`. Esto se hace
 con un recurso `Ingress`.

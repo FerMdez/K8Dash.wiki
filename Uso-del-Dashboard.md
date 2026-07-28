@@ -1,5 +1,7 @@
 # 🖥️ Guía de uso del dashboard
 
+**🌐 Idioma:** Español · [English](EN-Dashboard-Guide)
+
 Un recorrido por la interfaz de K8Dash. Se asume que ya lo tienes funcionando (si no, empieza
 por el [Inicio rápido](Inicio-rapido)).
 

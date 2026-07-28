@@ -1,5 +1,7 @@
 # 🐳 Instalación con Docker
 
+**🌐 Idioma:** Español · [English](EN-Installation-Docker)
+
 La forma **más rápida y recomendada** de probar K8Dash en tu ordenador o en un servidor. La
 imagen oficial es multi-arquitectura (`linux/amd64` + `linux/arm64`) y pesa ~15 MB.
 

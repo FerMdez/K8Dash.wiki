@@ -1,5 +1,7 @@
 # ☸️ Despliegue en Kubernetes
 
+**🌐 Idioma:** Español · [English](EN-Installation-Kubernetes)
+
 Ejecuta K8Dash **dentro de tu cluster** para tenerlo siempre disponible. Un único manifiesto
 crea todo lo necesario: un `Namespace`, un `ServiceAccount`, un `ClusterRole`/`ClusterRoleBinding`
 con los permisos mínimos, un `Deployment` endurecido (rootless, FS de solo lectura, sin

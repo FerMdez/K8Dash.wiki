@@ -1,5 +1,7 @@
 # 🏁 Inicio rápido
 
+**🌐 Idioma:** Español · [English](EN-Quick-Start)
+
 Esta guía te lleva de cero a tener **K8Dash funcionando** en pocos minutos. Elige el método
 que mejor se adapte a ti; todos los pasos están detallados en sus propias páginas.
 

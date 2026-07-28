@@ -1,5 +1,7 @@
 # ✨ Características
 
+**🌐 Idioma:** Español · [English](EN-Features)
+
 K8Dash reúne, en un único binario ligero, todo lo que necesitas para observar y operar tu
 cluster de Kubernetes desde el navegador.
 

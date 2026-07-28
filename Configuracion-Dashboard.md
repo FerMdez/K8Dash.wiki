@@ -1,5 +1,7 @@
 # 🎛️ Configuración del dashboard
 
+**🌐 Idioma:** Español · [English](EN-Dashboard-Settings)
+
 Además de las [variables de entorno](Configuracion) (que se fijan al arrancar), K8Dash ofrece
 un panel de **Configuración** dentro de la propia interfaz, con preferencias que puedes cambiar
 en caliente. Se accede desde el **icono de engranaje** de la barra superior.

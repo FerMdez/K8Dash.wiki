@@ -1,5 +1,13 @@
 ### ⎈ K8Dash
 
+**🌐 Idioma / Language**
+- [🇪🇸 Español](Home)
+- [🇬🇧 English](EN-Home)
+
+---
+
+#### 🇪🇸 Español
+
 **Primeros pasos**
 - [🏠 Inicio](Home)
 - [🏁 Inicio rápido](Inicio-rapido)
@@ -26,3 +34,34 @@
 **Ayuda**
 - [🩺 Solución de problemas](Solucion-de-Problemas)
 - [❓ FAQ](FAQ)
+
+---
+
+#### 🇬🇧 English
+
+**Getting started**
+- [🏠 Home](EN-Home)
+- [🏁 Quick start](EN-Quick-Start)
+- [✨ Features](EN-Features)
+- [✅ Prerequisites](EN-Prerequisites)
+
+**Installation**
+- [🐳 Docker](EN-Installation-Docker)
+- [☸️ Kubernetes](EN-Installation-Kubernetes)
+- [📦 Binary](EN-Installation-Binary)
+- [🔐 Verify integrity](EN-Verify-Integrity)
+
+**Configuration**
+- [🎛️ Dashboard settings](EN-Dashboard-Settings)
+- [⚙️ Environment variables](EN-Configuration)
+- [🔒 Authentication](EN-Authentication)
+- [🛡️ Security](EN-Security)
+- [🌐 Ingress and TLS](EN-Ingress-Exposure)
+
+**Usage**
+- [🖥️ Dashboard guide](EN-Dashboard-Guide)
+- [🧩 Interactive actions](EN-Interactive-Actions)
+
+**Help**
+- [🩺 Troubleshooting](EN-Troubleshooting)
+- [❓ FAQ](EN-FAQ)

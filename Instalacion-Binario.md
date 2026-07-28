@@ -1,5 +1,7 @@
 # 📦 Ejecución del binario
 
+**🌐 Idioma:** Español · [English](EN-Installation-Binary)
+
 Si prefieres no usar Docker, puedes ejecutar K8Dash directamente como un **binario
 autocontenido**. No tiene dependencias externas: el frontend va embebido dentro del propio
 ejecutable.

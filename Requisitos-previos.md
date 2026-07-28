@@ -1,5 +1,7 @@
 # ✅ Requisitos previos
 
+**🌐 Idioma:** Español · [English](EN-Prerequisites)
+
 Antes de instalar K8Dash, comprueba que dispones de lo siguiente. Los requisitos varían
 ligeramente según el **método de instalación** elegido.
 

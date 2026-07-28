@@ -1,5 +1,7 @@
 # 🔒 Autenticación (login opcional)
 
+**🌐 Idioma:** Español · [English](EN-Authentication)
+
 K8Dash incluye un sistema de **login opcional** que puedes activar y configurar la primera vez
 que arranca, o en cualquier momento, desde **Configuración → Seguridad y acceso**. Si no lo
 activas, la aplicación funciona sin login.

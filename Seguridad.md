@@ -1,5 +1,7 @@
 # 🛡️ Seguridad (CORS, cabeceras, CSRF y sesiones)
 
+**🌐 Idioma:** Español · [English](EN-Security)
+
 Esta página reúne todas las opciones de **endurecimiento** del servidor de K8Dash. Todas se
 configuran con **variables de entorno** al arrancar, igual que el resto de ajustes (ver
 [Configuración](Configuracion)).

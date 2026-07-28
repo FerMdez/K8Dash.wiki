@@ -1,5 +1,7 @@
 # ❓ Preguntas frecuentes (FAQ)
 
+**🌐 Idioma:** Español · [English](EN-FAQ)
+
 ---
 
 ### ¿Qué es K8Dash?
@@ -28,7 +30,8 @@ El servidor puede ejecutarse en Linux, Windows o MacOS (imagen Docker multi-arch
 ### ¿Está en español?
 
 Sí. La interfaz está disponible en **español e inglés**, con selector de idioma. Esta Wiki
-también está en español.
+también está publicada en **ambos idiomas**: usa el selector "🌐 Idioma" del principio de cada
+página o la barra lateral para cambiar entre español e [inglés](EN-Home).
 
 ### ¿Es seguro? ¿Puedo exponerlo a Internet?
 

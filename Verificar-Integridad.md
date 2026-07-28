@@ -1,5 +1,7 @@
 # 🔐 Verificar la integridad del binario
 
+**🌐 Idioma:** Español · [English](EN-Verify-Integrity)
+
 Cada release publica un fichero [`SHA256SUMS.txt`](https://github.com/FerMdez/K8Dash/releases)
 con la suma de comprobación **SHA-256** de los tres binarios (`k8dash`, `k8dash-amd64` y
 `k8dash-arm64`). Está disponible tanto en la raíz del repositorio público como entre los

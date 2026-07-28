@@ -1,5 +1,7 @@
 # 🧩 Acciones interactivas
 
+**🌐 Idioma:** Español · [English](EN-Interactive-Actions)
+
 Además de **visualizar** recursos, K8Dash te permite **operarlos** directamente desde el
 navegador. Todas las acciones respetan los permisos (RBAC) del kubeconfig o ServiceAccount con
 el que se ejecuta el dashboard: si no tienes permiso para una operación, no podrás realizarla.
