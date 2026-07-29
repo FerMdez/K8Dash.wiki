@@ -231,7 +231,7 @@ curl -b cookies.txt -X DELETE \
 
 The session **renews itself** while you use the dashboard: once it has consumed more than half
 of its lifetime, the next request reissues the cookie with a new date. In practice this means it
-**only closes after 12 h of inactivity**, not every 12 h of use.
+**only closes after 12h of inactivity**, not every 12h of use.
 
 ```bash
 # Shorter sessions
@@ -312,6 +312,37 @@ Besides validating `issuer`, `audience`, `nonce` and expiry, K8Dash now:
 > ⚠️ Both variables **reduce security**. Use them only if your provider forces you to and you
 > understand the implications.
 
+### Background session renewal
+
+So that users are not confronted with the provider screen every time the session expires,
+K8Dash stores the IdP's `refresh_token` and exchanges it behind the scenes when needed.
+
+| Aspect | How it is protected |
+|--------|---------------------|
+| **Storage** | `k8dash_oidc_rt` cookie **encrypted and authenticated with AES-256-GCM**. The key is derived from the session secret persisted in the `k8dash-auth` Secret, with domain separation from the cookie-signing key. |
+| **Browser access** | The cookie is **`HttpOnly`**: no JavaScript (not even an XSS) can read it. It is also `SameSite=Lax` and `Secure` over HTTPS. |
+| **Tampering** | AES-GCM authenticates the contents: altering a single byte invalidates the cookie. |
+| **Cross-reuse** | The token is **bound to the issuer and Client ID** it was obtained with: change provider or client and it is discarded rather than sent to a different IdP. |
+| **Re-validation** | **Every renewal** re-verifies the `id_token` signature, `issuer`, audience, expiry and the email/group **allow lists**. A disabled account, or one removed from an allowed group, loses access promptly. |
+| **Revocation** | *Close all sessions* invalidates the `refresh_token`s (they are anchored to the session *epoch*) **and flags the affected browsers so they must sign in explicitly**, preventing silent SSO from letting them back in. Signing out does the same for the current browser. |
+| **Maximum lifetime** | `K8DASH_OIDC_REFRESH_TTL` (7 days by default) caps how long it is accepted, regardless of what the IdP says. |
+| **IdP abuse** | Concurrent renewals are **serialised** and failures are remembered with backoff, avoiding request storms against the provider. |
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `K8DASH_OIDC_REFRESH` | `true` | Background renewal using the `refresh_token`. `0` disables it (back to the previous behaviour). |
+| `K8DASH_OIDC_REFRESH_TTL` | `168h` | Local maximum lifetime of the `refresh_token`. `0` = no local limit (the IdP decides). |
+| `K8DASH_OIDC_SILENT_LOGIN` | `true` | Silent SSO retry (`prompt=none`) before showing the sign-in screen. |
+
+> 🔒 **Recommended hardening:** combine a **short** `K8DASH_SESSION_TTL` (4-8 h) with a longer
+> `K8DASH_OIDC_REFRESH_TTL`. That way the session cookie — the one travelling on every request —
+> has a narrow window of usefulness, while convenience comes from the `refresh_token`, which
+> **re-validates the identity against the IdP** on every use.
+>
+> In highly sensitive environments you can disable both mechanisms
+> (`K8DASH_OIDC_REFRESH=0` and `K8DASH_OIDC_SILENT_LOGIN=0`) to force an explicit
+> authentication at the IdP every time the session expires.
+
 See also: [Authentication](EN-Authentication).
 
 ---
@@ -322,7 +353,7 @@ The login is protected at **two levels**:
 
 | Level | Threshold | Lockout |
 |-------|-----------|---------|
-| **Per IP** | 5 failed attempts | 5 min, doubling on each subsequent failure (up to 24 h) |
+| **Per IP** | 5 failed attempts | 5 min, doubling on each subsequent failure (up to 24h) |
 | **Global per account** | 15 failures against the same user from **any** origin | 5 min, doubling (up to 1 h) |
 
 The second level closes the vector of spreading the attack across many IP addresses. A

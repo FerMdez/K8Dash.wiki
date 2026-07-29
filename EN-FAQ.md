@@ -52,6 +52,22 @@ Only if you stop using the dashboard. Sessions are **renewed automatically** whi
 in practice they expire after 12 h of **inactivity**. You can change it with
 `K8DASH_SESSION_TTL` (including `0` to go back to sessions that never expire).
 
+With **OIDC login**, the session is additionally **rebuilt in the background** using the
+provider's `refresh_token`, so you never see its sign-in screen again.
+
+### With OIDC, after a few hours I get "Continue with your identity provider" again
+
+Your IdP is not issuing a `refresh_token`. In the application you created at the provider,
+**enable the `Refresh Token` grant type** alongside `Code` (it is
+disabled by default, which is by far the most common cause).
+
+The `offline_access` scope — required by Entra ID, WSO2, Okta and Auth0 — is added by K8Dash
+**automatically** when the IdP advertises it in its discovery document, so there is nothing to
+configure.
+
+Step-by-step instructions for every provider are in
+[Authentication](EN-Authentication#-grant-types-to-enable-in-the-idp).
+
 ### Will my scripts that call the API keep working with the anti-CSRF protection?
 
 Yes. In the default mode (`auto`), the token is only required for requests coming from a

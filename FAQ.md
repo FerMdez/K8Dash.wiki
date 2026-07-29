@@ -52,8 +52,22 @@ instalación seguirá funcionando igual. Aun así, si expones el dashboard, conv
 ### ¿Se me va a cerrar la sesión cada 12 horas?
 
 Solo si dejas de usar el dashboard. Las sesiones **se renuevan automáticamente** mientras
-trabajas, así que en la práctica caducan tras 12 h de **inactividad**. Puedes cambiarlo con
+trabajas, así que en la práctica caducan tras 12h de **inactividad**. Puedes cambiarlo con
 `K8DASH_SESSION_TTL` (incluido `0` para volver a sesiones que no caducan).
+
+Con **login OIDC**, además, la sesión se **reconstruye en segundo plano** con el
+`refresh_token` del proveedor, de modo que no vuelves a ver su pantalla de acceso.
+
+### Con OIDC, pasadas unas horas me vuelve a salir "Continuar con el proveedor de identidad"
+
+Tu IdP no está entregando un `refresh_token`. En la aplicación que has creado en el proveedor,
+**habilita el grant type `Refresh Token`** además de `Code` (suele venir
+desactivado por defecto, que es la causa más habitual).
+
+El scope `offline_access` —necesario en Entra ID, WSO2, Okta y Auth0— lo añade K8Dash
+**automáticamente** si el *discovery* del IdP lo declara: no tienes que configurarlo.
+
+Los pasos exactos para cada proveedor están en [Autenticación](Autenticacion#-grant-types-que-hay-que-habilitar-en-el-idp).
 
 ### Mis scripts que llaman a la API, ¿seguirán funcionando con la protección anti-CSRF?
 

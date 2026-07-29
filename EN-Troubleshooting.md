@@ -51,7 +51,7 @@ export K8DASH_CORS_ORIGINS="https://dashboard.example.com, https://other.example
 
 ## My session closes on its own / it keeps asking me to log in
 
-- Sessions expire after **12 h of inactivity** by default. Tune it with `K8DASH_SESSION_TTL`
+- Sessions expire after **12h of inactivity** by default. Tune it with `K8DASH_SESSION_TTL`
   (e.g. `24h`, or `0` so they never expire).
 - If it asks **on every reload**, the cookie is probably not being stored:
   - serve the dashboard behind **HTTPS**, or

@@ -60,7 +60,7 @@ Actúa en **dos niveles** complementarios:
 
 | Nivel | Umbral | Bloqueo |
 |-------|--------|---------|
-| **Por IP** | 5 intentos fallidos desde la misma dirección | 5 min, duplicándose en cada fallo posterior (hasta 24 h) |
+| **Por IP** | 5 intentos fallidos desde la misma dirección | 5 min, duplicándose en cada fallo posterior (hasta 24h) |
 | **Global por cuenta** | 15 fallos contra el mismo usuario desde **cualquier** origen | 5 min, duplicándose (hasta 1 h) |
 
 - El nivel **global** cierra el vector de repartir el ataque entre muchas direcciones IP.
@@ -95,7 +95,7 @@ automático (lee `<issuer>/.well-known/openid-configuration`), por lo que solo n
 
 ### Cómo funciona el flujo
 
-1. El usuario pulsa "Iniciar sesión con el proveedor" y K8Dash lo **redirige al IdP**.
+1. El usuario pulsa "Continuar con el proveedor de identidad" y K8Dash lo **redirige al IdP**.
 2. El usuario se autentica en el IdP y este **vuelve** a K8Dash (a la *redirect URL*) con un
    código.
 3. K8Dash **canjea** el código por tokens (canal seguro servidor-a-servidor) y **valida** el
@@ -103,7 +103,9 @@ automático (lee `<issuer>/.well-known/openid-configuration`), por lo que solo n
    - **verifica su firma criptográfica** contra el **JWKS** publicado por el proveedor,
    - comprueba `issuer`, `audience`, expiración y `nonce`,
    - aplica las **listas blancas** (emails/grupos) si las has definido.
-4. Si todo es correcto, se crea la sesión.
+4. Si todo es correcto, se crea la sesión y se guarda el **`refresh_token`** para poder
+   renovarla más adelante sin volver a mostrar la pantalla del proveedor
+   (ver [Sesión OIDC de larga duración](#-sesión-oidc-de-larga-duración-refresh_token)).
 
 > 🔐 **Requisito:** la **Issuer URL debe usar `https://`**. Solo se admite `http://` hacia
 > `localhost` (desarrollo). Si tu IdP interno no tiene TLS y aceptas el riesgo, puedes
@@ -117,7 +119,7 @@ automático (lee `<issuer>/.well-known/openid-configuration`), por lo que solo n
 | **Client ID** | ✅ | Identificador de la aplicación/cliente registrada en el IdP. |
 | **Client Secret** | ➖ | Secreto del cliente proporcionado por el IdP. Al editar, déjalo **en blanco para conservar** el guardado. |
 | **Redirect URL** | ➖ | URL de callback registrada en el IdP. Si se deja vacía, se deduce automáticamente como `https://TU-DOMINIO/api/auth/oidc/callback`. |
-| **Scopes** | ➖ | Separados por espacios. Por defecto: `openid profile email`. Añade `groups` si vas a filtrar por grupos. `openid` se incluye siempre. |
+| **Scopes** | ➖ | Separados por espacios. Por defecto: `openid profile email`. Añade `groups` si vas a filtrar por grupos. `openid` se incluye siempre, y `offline_access` se añade **solo** si tu IdP lo declara en su *discovery*. |
 | **Emails permitidos** | ➖ | Lista separada por comas. Si se deja vacía, **cualquier** usuario autenticado por el IdP puede entrar. |
 | **Grupos permitidos** | ➖ | Lista separada por comas. Requiere que el IdP incluya el claim de grupos en el `id_token`. |
 | **Claim de grupos** | ➖ | Nombre del claim del `id_token` que contiene los grupos. Por defecto: `groups`. |
@@ -129,14 +131,160 @@ automático (lee `<issuer>/.well-known/openid-configuration`), por lo que solo n
 
 1. En tu IdP, crea una **aplicación / cliente OAuth2-OIDC** de tipo *Web / Confidential*
    (con client secret).
-2. Registra la **Redirect URI**: `https://TU-DOMINIO/api/auth/oidc/callback`.
-3. Copia el **Issuer URL**, el **Client ID** y el **Client Secret**.
-4. En K8Dash: **Configuración → Seguridad y acceso → Proveedor externo (OIDC)** y rellena los
+2. Habilita los ***grant types*** necesarios (ver el apartado siguiente):
+   - **Authorization Code** (obligatorio),
+   - **Refresh Token** (**muy recomendable**: sin él la sesión no se renueva sola).
+3. Registra la **Redirect URI**: `https://TU-DOMINIO/api/auth/oidc/callback`.
+4. Copia el **Issuer URL**, el **Client ID** y el **Client Secret**.
+5. En K8Dash: **Configuración → Seguridad y acceso → Proveedor externo (OIDC)** y rellena los
    campos.
-5. *(Opcional)* Restringe el acceso con **Emails permitidos** o **Grupos permitidos** (para
+6. *(Opcional)* Restringe el acceso con **Emails permitidos** o **Grupos permitidos** (para
    grupos, añade el scope `groups` y, si tu IdP usa otro nombre de claim, ajústalo en **Claim
    de grupos**).
-6. **Guardar configuración** y probar el inicio de sesión.
+7. **Guardar configuración** y probar el inicio de sesión.
+
+---
+
+## 🔑 Grant types que hay que habilitar en el IdP
+
+Esta es la pregunta que más dudas genera. Resumen:
+
+| Grant type | ¿Necesario? | Para qué lo usa K8Dash |
+|------------|:-----------:|------------------------|
+| **Authorization Code** (`authorization_code`) | ✅ **Obligatorio** | Es el flujo de acceso: el IdP devuelve un `code` que K8Dash canjea por tokens desde el servidor. |
+| **Refresh Token** (`refresh_token`) | ✅ **Muy recomendable** | Renueva la sesión **en segundo plano**. **Sin este grant, al caducar la sesión (12h por defecto) vuelve a aparecer la pantalla "Continuar con el proveedor de identidad".** |
+| **Implicit** | ❌ **No** | Obsoleto e inseguro. Déjalo **desactivado**. |
+| **Password / Resource Owner** | ❌ **No** | K8Dash nunca ve la contraseña del usuario. Déjalo **desactivado**. |
+| **Client Credentials** | ❌ **No** | Es para máquina-a-máquina, no aplica a un login de usuario. |
+| **Device Code / JWT Bearer / SAML2 Bearer** | ❌ **No** | No se utilizan. |
+
+> ✅ **Respuesta corta:** con solo **"Code"** activado el login funciona, pero la sesión
+> **no puede renovarse sola**. Activa también **"Refresh Token"** para que el dashboard
+> mantenga la sesión abierta sin volver a pasar por la pantalla del proveedor.
+
+### El scope `offline_access`
+
+Algunos proveedores (**Microsoft Entra ID**, **Auth0**, **Okta**, **WSO2 Identity Server**)
+exigen además el scope **`offline_access`** para entregar el `refresh_token`.
+
+K8Dash lo gestiona **automáticamente**: lee el *discovery* del proveedor
+(`/.well-known/openid-configuration`) y añade `offline_access` a la petición **solo si el IdP
+lo declara** en `scopes_supported`. Así no hay que tocar nada y se evita el error
+`invalid_scope` con los proveedores que no lo soportan.
+
+> Si tu IdP obliga a **declarar explícitamente** los scopes permitidos por cliente (Okta,
+> Auth0), asegúrate de **autorizar `offline_access`** en la configuración de la aplicación.
+
+---
+
+## 🔄 Sesión OIDC de larga duración (`refresh_token`)
+
+### El problema
+
+La cookie de sesión de K8Dash dura **12h** y se renueva sola **mientras estás usando** el
+dashboard. Pero si cierras el navegador y vuelves al día siguiente, esa cookie ya ha muerto:
+antes, el resultado era volver a ver la pantalla *"Continuar con el proveedor de identidad"*,
+aunque tu sesión en el IdP siguiera perfectamente viva.
+
+### Cómo lo resuelve K8Dash
+
+Se aplican **tres mecanismos en cascada**, del más transparente al más visible:
+
+| # | Mecanismo | Qué ocurre |
+|:-:|-----------|------------|
+| 1 | **Cookie de sesión vigente** | Acceso inmediato. Además, si ya ha consumido la mitad de su vida, se renueva sola. |
+| 2 | **Renovación con `refresh_token`** | El servidor canjea el `refresh_token` guardado por tokens nuevos contra el IdP, revalida el `id_token` y emite una sesión nueva. **El usuario no ve absolutamente nada.** |
+| 3 | **SSO silencioso (`prompt=none`)** | Si no hay `refresh_token` utilizable, se redirige al IdP con `prompt=none`. Si sigues teniendo sesión abierta allí, vuelves autenticado sin pulsar nada; si no, el IdP responde `login_required` y **solo entonces** aparece la pantalla de acceso. |
+
+**Resultado:** con "Refresh Token" habilitado en el IdP, el usuario deja de encontrarse la
+pantalla del proveedor en su uso diario.
+
+### Dónde se guarda el `refresh_token`
+
+- En una cookie propia (`k8dash_oidc_rt`) **cifrada con AES-256-GCM** con una clave derivada
+  del secreto de sesión que K8Dash persiste en el Secret `k8dash-auth`.
+- La cookie es **`HttpOnly`** (ningún JavaScript puede leerla), `SameSite=Lax` y `Secure`
+  bajo HTTPS. El navegador la custodia pero **no puede leer ni manipular** su contenido.
+- Al ir cifrada en la cookie, **cualquier réplica** del dashboard puede usarla (todas
+  comparten el secreto) sin necesidad de un almacén de sesiones compartido.
+
+### Rotación del `refresh_token`
+
+Muchos IdPs (Auth0, WSO2, Keycloak con rotación activada) **entregan un `refresh_token` nuevo
+y anulan el anterior** en cada uso. K8Dash lo contempla:
+
+- **Serializa** las renovaciones concurrentes: una ráfaga de peticiones del navegador produce
+  **un único** canje contra el IdP, no decenas que se pisarían entre sí.
+- Guarda siempre el token más reciente y **desliza la ventana** de caducidad.
+- **Refresca de forma proactiva** el `refresh_token` de los usuarios activos, para que un
+  token de vida corta (24h es el valor por defecto de WSO2) no caduque aunque entres a diario.
+
+### Qué invalida la renovación
+
+La sesión deja de renovarse sola (y vuelve a pedirse el acceso) cuando:
+
+- el usuario pulsa **Cerrar sesión**;
+- se usa **Cerrar todas las sesiones** (excepto en el propio navegador que la ejecuta);
+- el IdP **revoca o caduca** el `refresh_token` (responde `invalid_grant`);
+- el usuario **deja de cumplir** las listas blancas de emails/grupos (se revalida el
+  `id_token` en cada renovación);
+- se **cambia de proveedor o de Client ID**, o se sale del modo OIDC;
+- se supera `K8DASH_OIDC_REFRESH_TTL` (**7 días** por defecto) sin usar el dashboard.
+
+### 🚪 Reautenticación forzada: cerrar sesión y revocar de verdad
+
+Hay dos acciones que deben **cortar el acceso de forma efectiva**, y no basta con borrar
+cookies: si el usuario mantiene su sesión abierta en el IdP, el SSO silencioso volvería a
+dejarle entrar de inmediato y la acción parecería no haber hecho nada.
+
+Por eso K8Dash **marca el navegador** como *pendiente de autenticación explícita* cuando:
+
+| Acción | Efecto |
+|--------|--------|
+| **Cerrar sesión** | Ese navegador queda marcado. |
+| **Cerrar todas las sesiones** | **Todos** los navegadores quedan marcados (salvo aquel desde el que se ejecuta la acción). |
+
+Mientras la marca está activa:
+
+- **no** se renueva la sesión con el `refresh_token` (que además se borra),
+- **no** se permite el SSO silencioso (`prompt=none`),
+- al pulsar *"Continuar con el proveedor de identidad"* se envía **`prompt=login`** (y
+  `max_age=0`) para que el IdP **pida credenciales de nuevo**, aunque el usuario siga
+  autenticado allí.
+
+La marca solo se retira cuando el usuario completa un **login interactivo**: el formulario de
+usuario/contraseña, o la vuelta del IdP tras un flujo de acceso normal (no silencioso).
+
+> 🔒 La marca viaja en la cookie `k8dash_reauth`, **firmada con HMAC** y `HttpOnly`. Su efecto
+> es **restrictivo** (obliga a autenticarse, nunca concede acceso), así que borrarla no le
+> sirve de nada a un atacante: la cookie de sesión y el `refresh_token` siguen invalidados por
+> el *epoch* de la revocación.
+
+> ⚠️ **Cerrar todas las sesiones no cierra la sesión del usuario en el IdP** (K8Dash no puede
+> hacerlo: es un sistema ajeno). Lo que garantiza es que **nadie entra al dashboard sin
+> autenticarse de nuevo**. Si además quieres terminar la sesión en el proveedor, hazlo desde
+> su propia consola de administración.
+
+### Variables de entorno relacionadas
+
+| Variable | Por defecto | Descripción |
+|----------|-------------|-------------|
+| `K8DASH_OIDC_REFRESH` | `true` | Renovación de la sesión en segundo plano con el `refresh_token`. Ponlo a `0` para desactivarla. |
+| `K8DASH_OIDC_REFRESH_TTL` | `7d` (`168h`) | Tiempo máximo que K8Dash conserva el `refresh_token`. Es el margen que puedes estar **sin entrar** antes de tener que volver a pasar por el IdP. `0` = sin límite propio (manda el IdP). |
+| `K8DASH_OIDC_SILENT_LOGIN` | `true` | Reintento SSO silencioso (`prompt=none`) antes de mostrar la pantalla de acceso. `0` lo desactiva. |
+| `K8DASH_SESSION_TTL` | `12h` | Duración de la cookie de sesión del dashboard. |
+
+```bash
+# Ejemplo: sesión de dashboard corta (más segura) pero renovación de una semana,
+# de modo que el usuario no ve la pantalla del IdP en su uso diario.
+export K8DASH_SESSION_TTL=4h
+export K8DASH_OIDC_REFRESH_TTL=168h
+```
+
+> ⚖️ **Equilibrio recomendado:** un `K8DASH_SESSION_TTL` **corto** (4-12h) limita la ventana
+> de uso de una cookie robada, mientras que el `refresh_token` mantiene la comodidad. En cada
+> renovación se **revalida la identidad** contra el IdP, así que una cuenta deshabilitada
+> pierde el acceso enseguida.
 
 ---
 
@@ -144,6 +292,94 @@ automático (lee `<issuer>/.well-known/openid-configuration`), por lo que solo n
 
 En todos los casos, la **Redirect URI** a registrar es:
 `https://TU-DOMINIO/api/auth/oidc/callback`.
+
+### Resumen rápido: grant types por proveedor
+
+| Proveedor | Grant types a habilitar | ¿Requiere `offline_access`? |
+|-----------|-------------------------|:---------------------------:|
+| **WSO2 Identity Server** | `Code` + **`Refresh Token`** | ✅ Sí *(K8Dash lo añade solo)* |
+| **Keycloak** | *Standard flow* (el refresco viene incluido) | ❌ No |
+| **Authentik** | `authorization-code` + **`refresh-token`** | ❌ No |
+| **Google** | *(implícito en "Aplicación web")* | ❌ No *(usa `access_type=offline`, automático)* |
+| **Microsoft Entra ID** | *(implícito)* | ✅ Sí *(K8Dash lo añade solo)* |
+| **Okta** | `Authorization Code` + **`Refresh Token`** | ✅ Sí *(autorízalo en la app)* |
+| **Auth0** | *(implícito)* | ✅ Sí *(activa "Allow Offline Access" en la API)* |
+| **GitLab** | *(implícito)* | ❌ No |
+
+---
+
+### 🟡 WSO2 Identity Server 7.x
+
+> Es el caso más frecuente de "a las 12h me vuelve a salir la pantalla del proveedor":
+> WSO2 **solo entrega `refresh_token` si el grant está habilitado**, y por defecto una
+> aplicación nueva trae únicamente **Code**.
+
+**1. Crear la aplicación**
+
+**Console → Applications → New Application → Traditional Web Application**
+(*Standard-Based → OpenID Connect*).
+
+- *Name:* `K8Dash`.
+- **Authorized redirect URLs:** `https://TU-DOMINIO/api/auth/oidc/callback`
+  *(exactamente esta, sin barra final ni parámetros)*.
+
+**2. Habilitar los grant types** ⚠️ **paso clave**
+
+En la pestaña **Protocol** de la aplicación, en **Allowed grant types**, marca:
+
+| Grant type | Marcar |
+|------------|:------:|
+| **Code** | ✅ **Sí** (obligatorio) |
+| **Refresh Token** | ✅ **Sí** ← *sin esto la sesión NO se renueva* |
+| Implicit | ❌ No |
+| Password | ❌ No |
+| Client Credentials | ❌ No |
+| Device Code / JWT Bearer / SAML2 Bearer / IWA-NTLM | ❌ No |
+
+En la misma pestaña **Protocol**:
+
+- **Client authentication:** deja *Client secret basic* (aplicación confidencial).
+- **PKCE → Mandatory:** puedes **desmarcarlo** (K8Dash usa un cliente confidencial con
+  *client secret*, que ya protege el canje del código). Si tu política lo exige, déjalo
+  marcado pero **desmarca "Support for PKCE 'Plain' transform algorithm"**.
+- **Access token → Type:** `JWT` (o el que uses); **Access token expiry time:** p. ej. `3600`.
+- **Refresh token → Expiry time:** por defecto **86400 s (24h)**. Si quieres que un usuario
+  pueda estar varios días sin entrar y seguir sin ver la pantalla del IdP, **súbelo**
+  (p. ej. `604800` = 7 días). Como K8Dash lo refresca de forma proactiva mientras usas el
+  dashboard, con 24h ya basta para el uso diario.
+- **Renew refresh token:** WSO2 **rota** el `refresh_token` en cada uso. K8Dash lo soporta
+  (serializa las renovaciones y guarda siempre el último), así que puedes dejarlo activado.
+
+**3. Scopes y claims**
+
+En **User Attributes** de la aplicación, añade al menos: `email`, `username`/`sub` y, si vas a
+filtrar por grupos, `groups` (o `roles`).
+
+- WSO2 declara `offline_access` en su *discovery*, por lo que **K8Dash lo pide
+  automáticamente**: no tienes que añadirlo a mano en el campo *Scopes*.
+
+**4. Copiar credenciales**
+
+En la pestaña **Protocol**, copia **Client ID** y **Client Secret**.
+
+**En K8Dash:**
+
+| Campo | Valor |
+|-------|-------|
+| Issuer URL | `https://TU-WSO2:9443/oauth2/token` |
+| Client ID | *(el de la aplicación)* |
+| Client Secret | *(el de la aplicación)* |
+| Scopes | `openid profile email` *(añade `groups` si filtras por grupos)* |
+| Claim de grupos | `groups` |
+
+> ⚠️ **El issuer de WSO2 no es la URL de la consola.** Compruébalo abriendo
+> `https://TU-WSO2:9443/oauth2/token/.well-known/openid-configuration` y copiando **el valor
+> exacto del campo `"issuer"`** que aparece en el JSON. En despliegues *multi-tenant* suele ser
+> `https://TU-WSO2:9443/t/TU-TENANT/oauth2/token`.
+
+> 🔐 Si tu WSO2 usa un **certificado autofirmado**, el servidor de K8Dash debe confiar en él
+> (monta la CA en el contenedor y añádela al *trust store* del sistema); de lo contrario el
+> *discovery* fallará con *"no se pudo contactar con el proveedor"*.
 
 ### 🟣 Keycloak
 
@@ -154,6 +390,14 @@ En todos los casos, la **Redirect URI** a registrar es:
 2. En la pestaña **Credentials** copia el **Client Secret**.
 3. *(Grupos, opcional)* En **Client scopes** añade/crea un *mapper* de tipo **Group Membership**
    con *Token Claim Name* = `groups` (marca *Add to ID token*).
+
+**Grant types:** basta con **Standard flow** activado; Keycloak entrega el `refresh_token`
+sin necesidad de pedir `offline_access`. Deja **Implicit flow** y **Direct access grants**
+desactivados.
+
+**Duración de la renovación:** el límite real lo marca la **SSO Session Idle** del realm
+(*Realm settings → Sessions*, 30 min por defecto). Súbela si quieres sesiones de varios días,
+o activa **Offline access** si prefieres un token independiente de la sesión SSO.
 
 **En K8Dash:**
 
@@ -174,6 +418,10 @@ En todos los casos, la **Redirect URI** a registrar es:
 2. Crea la **Application** y asóciala al provider.
 3. Copia **Client ID** y **Client Secret** del provider.
 
+**Grant types:** en el provider, **Allowed grant types** debe incluir `authorization-code` y
+**`refresh-token`**. Ajusta también **Token validity** → *Refresh Token validity* (`days=30`
+por defecto) según cuánto quieras que dure la renovación.
+
 **En K8Dash:**
 
 | Campo | Valor |
@@ -192,6 +440,14 @@ En todos los casos, la **Redirect URI** a registrar es:
    - *Tipo de aplicación:* **Aplicación web**.
    - **URIs de redireccionamiento autorizados:** `https://TU-DOMINIO/api/auth/oidc/callback`.
 2. Copia el **ID de cliente** y el **Secreto de cliente**.
+
+**Grant types:** no hay que configurarlos; el tipo *Aplicación web* ya habilita el flujo de
+código. Google entrega el `refresh_token` gracias al parámetro `access_type=offline` que
+**K8Dash envía automáticamente**.
+
+> ℹ️ Google solo devuelve el `refresh_token` la **primera vez** que el usuario autoriza la
+> aplicación. Si estás depurando y necesitas uno nuevo, revoca el acceso en
+> [myaccount.google.com/permissions](https://myaccount.google.com/permissions) y vuelve a entrar.
 
 **En K8Dash:**
 
@@ -215,6 +471,15 @@ En todos los casos, la **Redirect URI** a registrar es:
 4. *(Grupos, opcional)* En **Token configuration → Add groups claim**, añade los grupos al
    token de ID.
 
+**Grant types:** una *Web app* con Redirect URI de tipo **Web** ya usa el flujo de código.
+Entra ID **exige el scope `offline_access`** para entregar `refresh_token`: **K8Dash lo añade
+automáticamente** al detectarlo en el *discovery*. En **API permissions** verifica que estén
+concedidos `openid`, `profile`, `email` y `offline_access` (permisos delegados de
+*Microsoft Graph*).
+
+> ⚠️ **No marques** "Access tokens" ni "ID tokens" en *Authentication → Implicit grant*: ese
+> flujo está obsoleto y K8Dash no lo utiliza.
+
 **En K8Dash:**
 
 | Campo | Valor |
@@ -232,6 +497,11 @@ En todos los casos, la **Redirect URI** a registrar es:
 2. Copia **Client ID** y **Client secret**.
 3. *(Grupos, opcional)* Añade un *claim* `groups` en el *Authorization Server*.
 
+**Grant types:** en **General → Grant type**, marca **Authorization Code** y
+**Refresh Token**. Además, en **Security → API → Authorization Servers → *(tu servidor)* →
+Scopes**, comprueba que **`offline_access`** esté habilitado, y en **Access Policies** que la
+regla aplicable permita el grant *Refresh Token*.
+
 **En K8Dash:**
 
 | Campo | Valor |
@@ -248,6 +518,13 @@ En todos los casos, la **Redirect URI** a registrar es:
    - En **Settings → Allowed Callback URLs:** `https://TU-DOMINIO/api/auth/oidc/callback`.
 2. Copia **Client ID** y **Client Secret**.
 
+**Grant types:** en **Settings → Advanced Settings → Grant Types**, deja marcados
+**Authorization Code** y **Refresh Token**. Para que emita el token, activa además
+**Allow Offline Access** en **Applications → APIs → *(tu API)* → Settings**.
+
+**Rotación:** si activas *Refresh Token Rotation*, K8Dash lo soporta sin más (guarda siempre
+el último token entregado).
+
 **En K8Dash:**
 
 | Campo | Valor |
@@ -263,6 +540,9 @@ En todos los casos, la **Redirect URI** a registrar es:
    - **Redirect URI:** `https://TU-DOMINIO/api/auth/oidc/callback`.
    - **Scopes:** marca `openid`, `profile`, `email`.
 2. Copia el **Application ID** (Client ID) y el **Secret**.
+
+**Grant types:** GitLab usa el flujo de código y entrega `refresh_token` sin configuración
+extra. **No marques** *"Confidential"* como desactivado: K8Dash es un cliente confidencial.
 
 **En K8Dash:**
 
@@ -292,19 +572,27 @@ Por defecto, **cualquier** usuario que autentique tu IdP puede entrar. Para limi
 
 ## Duración de la sesión
 
-- Las sesiones caducan a las **12 h** y se **renuevan automáticamente** mientras usas el
-  dashboard: en la práctica, solo se cierran tras 12 h de **inactividad**.
+- Las sesiones caducan a las **12h** y se **renuevan automáticamente** mientras usas el
+  dashboard: en la práctica, solo se cierran tras 12h de **inactividad**.
 - Puedes ajustarlo con `K8DASH_SESSION_TTL` (p. ej. `8h`, `30m`). El valor `0` mantiene el
   comportamiento de versiones anteriores: sesiones que **no caducan**.
 - La cookie va firmada con HMAC-SHA256, es `HttpOnly` y `SameSite=Lax`, y se marca `Secure`
   bajo HTTPS.
 - Cada navegador nuevo pedirá credenciales la primera vez.
+- **En modo OIDC**, cuando la cookie caduca la sesión se **reconstruye en segundo plano** con
+  el `refresh_token` del proveedor: el usuario no vuelve a ver la pantalla del IdP. Consulta
+  [Sesión OIDC de larga duración](#-sesión-oidc-de-larga-duración-refresh_token).
 
 ### Cerrar todas las sesiones
 
 En **Configuración → Seguridad y acceso** dispones del botón **Cerrar todas las sesiones**:
 invalida de golpe todas las sesiones abiertas en cualquier navegador, dispositivo y réplica
 del dashboard. **Tu sesión actual se conserva.**
+
+Los demás navegadores quedan obligados a **iniciar sesión manualmente**: se les invalidan la
+cookie de sesión y el `refresh_token`, y se les bloquea el acceso silencioso, de modo que
+tendrán que pasar por la pantalla de acceso (y por la del IdP, que les pedirá credenciales de
+nuevo). Ver [Reautenticación forzada](#-reautenticación-forzada-cerrar-sesión-y-revocar-de-verdad).
 
 Úsalo si sospechas que una cookie ha sido robada o si alguien ha dejado la sesión abierta en
 un equipo compartido.
@@ -356,7 +644,13 @@ esté activo.
 | *"el flujo de acceso ha caducado"* | Han pasado más de 10 min entre iniciar el login y volver del IdP. Vuelve a intentarlo. |
 | Redirección falla / *redirect_uri mismatch* | La **Redirect URI** registrada en el IdP no es exactamente `https://TU-DOMINIO/api/auth/oidc/callback`. |
 | No se aplica el filtro por **grupos** | Falta el scope `groups` o el claim tiene otro nombre: ajústalo en **Claim de grupos**. |
-| *"no se pudo contactar con el proveedor"* | El servidor de K8Dash no alcanza el *issuer* (red/DNS/firewall) o el *discovery* no responde. |
+| *"no se pudo contactar con el proveedor"* | El servidor de K8Dash no alcanza el *issuer* (red/DNS/firewall) o el *discovery* no responde. Con certificados autofirmados, añade la CA al *trust store* del contenedor. |
+| **Pasadas unas horas vuelve a salir "Continuar con el proveedor de identidad"** | El IdP no está entregando `refresh_token`. **Habilita el grant `Refresh Token`** en la aplicación del IdP (en WSO2 está desactivado por defecto). Verifica en los logs de K8Dash si aparece *"el proveedor no devolvió refresh_token"*. |
+| *"el proveedor rechazó el refresh_token"* (en el log) | El `refresh_token` ha caducado o ha sido revocado en el IdP. Sube su tiempo de vida en el proveedor (en WSO2: *Refresh token expiry time*, 24h por defecto) o la *SSO Session Idle* en Keycloak. |
+| `invalid_scope` al iniciar sesión | El IdP declara `offline_access` en su *discovery* pero no lo tiene autorizado para este cliente. Autorízalo en la aplicación (Okta/Auth0) o desactiva la renovación con `K8DASH_OIDC_REFRESH=0`. |
+| Se entra solo sin poder cambiar de usuario | Es el SSO silencioso: sigues teniendo sesión abierta en el IdP. Usa **Cerrar sesión** en el dashboard: se te pedirán credenciales de nuevo aunque el IdP siga con tu sesión abierta. Si quieres desactivarlo del todo, arranca con `K8DASH_OIDC_SILENT_LOGIN=0`. |
+| *"Cerrar todas las sesiones" parece no expulsar a nadie* | Comprueba que el dashboard esté actualizado: en versiones anteriores el SSO silencioso volvía a admitir de inmediato a los navegadores revocados. Ahora se les exige un inicio de sesión **explícito**. |
+| Bucle de redirecciones al entrar | Debería ser imposible (el intento silencioso se consume una sola vez por pestaña). Si ocurre, desactívalo con `K8DASH_OIDC_SILENT_LOGIN=0` y revisa que el IdP devuelva `error=login_required` ante `prompt=none`. |
 
 Más ayuda en [Solución de problemas](Solucion-de-Problemas).
 

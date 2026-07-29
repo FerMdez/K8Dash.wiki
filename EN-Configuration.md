@@ -45,6 +45,9 @@ These variables let you harden the server. They are explained in detail in
 | `K8DASH_SETUP_TOKEN` | - | If set, the first authentication setup requires this token. |
 | `K8DASH_OIDC_ALLOW_INSECURE_ISSUER` | `false` | Allows an OIDC *issuer* without TLS. Not recommended. |
 | `K8DASH_OIDC_SKIP_SIGNATURE_VERIFY` | `false` | Disables verification of the `id_token` signature. Not recommended. |
+| `K8DASH_OIDC_REFRESH` | `true` | Background OIDC session renewal using the `refresh_token`. Prevents the provider screen from reappearing when the session expires. |
+| `K8DASH_OIDC_REFRESH_TTL` | `168h` (7 days) | How long the `refresh_token` is kept: the maximum time you may stay **away** before going through the IdP again. `0` = no local limit. |
+| `K8DASH_OIDC_SILENT_LOGIN` | `true` | Silent SSO retry (`prompt=none`) before showing the sign-in screen. |
 
 > ✅ **When upgrading from an earlier version you do not have to change anything**: the default
 > values reproduce the previous behaviour except where that would pose a direct risk.

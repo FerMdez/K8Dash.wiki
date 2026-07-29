@@ -29,6 +29,13 @@ Copia esta lista y ve marcando cada punto. El detalle de cada uno está más aba
 - [ ] `K8DASH_SESSION_TTL` acorde a tu política interna (p. ej. `8h`) → [Seguridad](Seguridad)
 - [ ] `K8DASH_AUTH_DISABLED` **sin definir** (o a `false`) en producción → [Configuración](Configuracion)
 
+**Si usas OIDC:**
+
+- [ ] Grant types **`Code` + `Refresh Token`** habilitados en el IdP (los demás **desactivados**) → [Autenticación](Autenticacion)
+- [ ] `K8DASH_OIDC_REFRESH_TTL` acorde a tu política de acceso (p. ej. `72h`) → [Seguridad](Seguridad)
+- [ ] Vida del `refresh_token` en el **IdP** revisada (suele ser 24h por defecto) → [Autenticación](Autenticacion)
+- [ ] Decidido si mantienes el **SSO silencioso** (`K8DASH_OIDC_SILENT_LOGIN`) en equipos compartidos → [Seguridad](Seguridad)
+
 ### 🌐 Exposición y red
 
 - [ ] Dashboard servido **siempre tras HTTPS** → [Exposición con Ingress y TLS](Exposicion-Ingress)
@@ -90,8 +97,37 @@ export K8DASH_SESSION_TTL=8h
 > fuerza bruta), arranca con `K8DASH_AUTH_DISABLED=1`, reconfigura el acceso y **vuelve a
 > quitarla**. Ver [Configuración](Configuracion).
 
+### Si usas OIDC: sesión, renovación y grant types
+
+Con un IdP externo hay **dos relojes** en juego, y conviene entender cómo se combinan:
+
+| Reloj | Variable | Qué controla |
+|-------|----------|--------------|
+| **Sesión del dashboard** | `K8DASH_SESSION_TTL` (`12h`) | Vida de la cookie que viaja en **cada petición**. Es la ventana de riesgo si esa cookie fuera robada. |
+| **Renovación con el IdP** | `K8DASH_OIDC_REFRESH_TTL` (`168h`) | Cuánto puede estar el usuario **sin entrar** antes de tener que volver a autenticarse en el proveedor. |
+
+| Recomendación | Por qué |
+|---------------|---------|
+| **Habilitar `Refresh Token` en el IdP** (además de `Code`) | Sin ese grant, la sesión **no puede renovarse** y a los usuarios les reaparece la pantalla del proveedor al caducar. |
+| **Desactivar el resto de grant types** en el IdP | K8Dash solo usa `authorization_code` y `refresh_token`. Implicit, Password y Client Credentials amplían la superficie de ataque sin aportar nada. |
+| **`K8DASH_SESSION_TTL` corto + `K8DASH_OIDC_REFRESH_TTL` largo** | Reduce la ventana de uso de una cookie robada **sin** penalizar la comodidad: la renovación **revalida la identidad contra el IdP** (firma, listas blancas), así que una cuenta deshabilitada pierde el acceso enseguida. |
+| **Revisar la vida del `refresh_token` en el IdP** | El proveedor manda: si su valor es menor que `K8DASH_OIDC_REFRESH_TTL`, será el que aplique (la mayoría de proveedores de identidad usa 24h por defecto; Keycloak depende de la *SSO Session Idle*). |
+| **Valorar `K8DASH_OIDC_SILENT_LOGIN`** | El acceso SSO silencioso es cómodo, pero en **equipos compartidos** puede reentrar automáticamente si queda una sesión abierta en el IdP. Ponlo a `0` si tu entorno lo requiere (el *logout* explícito ya lo desactiva). |
+| **Desactivarlo todo en entornos críticos** | `K8DASH_OIDC_REFRESH=0` y `K8DASH_OIDC_SILENT_LOGIN=0` fuerzan una **autenticación explícita** en el IdP cada vez que caduque la sesión. |
+
+```bash
+# Equilibrio recomendado: cookie de vida corta, renovación de varios días
+export K8DASH_SESSION_TTL=8h
+export K8DASH_OIDC_REFRESH_TTL=72h
+```
+
+> 🔐 El `refresh_token` se guarda en la cookie `k8dash_oidc_rt`, **cifrada con AES-256-GCM** y
+> marcada `HttpOnly` (ilegible desde JavaScript). Queda **atado al issuer y al Client ID** con
+> los que se obtuvo, y *Cerrar todas las sesiones* también lo invalida. Detalle del modelo de
+> seguridad en [Seguridad](Seguridad).
+
 **Protección contra fuerza bruta** (automática, no hay que configurar nada): 5 fallos por IP
-bloquean 5 min duplicándose hasta 24 h, y 15 fallos contra la misma cuenta desde cualquier
+bloquean 5 min duplicándose hasta 24h, y 15 fallos contra la misma cuenta desde cualquier
 origen la bloquean hasta 1 h. Para que el bloqueo por IP identifique bien al cliente,
 **declara tu proxy** (siguiente punto). Detalle en [Seguridad](Seguridad).
 
@@ -145,6 +181,9 @@ seguros: en producción lo recomendable es **no tocarlas**.
 | `K8DASH_HSTS` | *(por defecto)* | Solo se emite bajo HTTPS, así que no puede dejarte fuera en un entorno sin TLS. |
 | `K8DASH_OIDC_ALLOW_INSECURE_ISSUER` | *(sin definir)* | Permitiría un *issuer* OIDC sin TLS. |
 | `K8DASH_OIDC_SKIP_SIGNATURE_VERIFY` | *(sin definir)* | Desactivaría la verificación de la firma del `id_token`. |
+| `K8DASH_OIDC_REFRESH` | *(por defecto: `true`)* | Renovación de la sesión en segundo plano. Déjala activa salvo que tu política exija reautenticación explícita. |
+| `K8DASH_OIDC_REFRESH_TTL` | `72h` *(o tu política)* | Margen máximo **sin entrar**. Evita `0` (sin límite propio) en producción: delegarías por completo la caducidad en el IdP. |
+| `K8DASH_OIDC_SILENT_LOGIN` | *(por defecto: `true`)* | Ponlo a `0` en equipos compartidos o si prefieres que el usuario confirme siempre el acceso. |
 
 > ℹ️ El **proxy de port-forward** (`/api/portforward/{id}/proxy/...`) queda excluido de estas
 > cabeceras y de la comprobación CSRF de forma intencionada: sirve aplicaciones de terceros a
@@ -225,6 +264,11 @@ env:
     value: "on"
   - name: K8DASH_SESSION_TTL
     value: "8h"
+  # --- Solo si usas login OIDC ---
+  - name: K8DASH_OIDC_REFRESH_TTL
+    value: "72h"               # margen máximo sin entrar antes de volver al IdP
+  # - name: K8DASH_OIDC_SILENT_LOGIN
+  #   value: "0"               # descoméntalo en equipos compartidos
   # El token de configuración inicial conviene guardarlo en un Secret:
   - name: K8DASH_SETUP_TOKEN
     valueFrom:
@@ -243,6 +287,7 @@ docker run -d --name k8dash \
   -e K8DASH_TRUSTED_PROXIES="172.18.0.0/16" \
   -e K8DASH_CSRF=on \
   -e K8DASH_SESSION_TTL=8h \
+  -e K8DASH_OIDC_REFRESH_TTL=72h \
   fermdez96/k8dash:1.36.17
 ```
 
@@ -253,6 +298,7 @@ export K8DASH_CORS_ORIGINS="https://dashboard.example.com"
 export K8DASH_TRUSTED_PROXIES="10.0.0.0/8"
 export K8DASH_CSRF=on
 export K8DASH_SESSION_TTL=8h
+export K8DASH_OIDC_REFRESH_TTL=72h   # solo si usas OIDC
 ./k8dash
 ```
 
@@ -268,7 +314,17 @@ Al arrancar, K8Dash **resume su política de seguridad efectiva** en el log:
 [k8dash] seguridad: protección anti-CSRF estricta (todas las mutaciones)
 [k8dash] seguridad: duración de sesión=8h0m0s (con renovación automática)
 [k8dash] seguridad: token de configuración inicial ACTIVO (K8DASH_SETUP_TOKEN)
+[k8dash] seguridad: renovación OIDC en segundo plano ACTIVA (vida del refresh_token=72h0m0s)
+[k8dash] seguridad: reintento SSO silencioso OIDC (prompt=none) ACTIVO
 ```
+
+> 🔎 **Con OIDC, revisa además el log tras el primer inicio de sesión.** Si aparece
+> *"el proveedor no devolvió refresh_token"*, falta habilitar el grant **`Refresh Token`** en
+> la aplicación de tu IdP y la sesión **no podrá renovarse sola**:
+>
+> ```bash
+> kubectl -n k8dash logs deploy/k8dash | grep "auth/oidc"
+> ```
 
 ```bash
 kubectl -n k8dash logs deploy/k8dash | grep seguridad
@@ -290,6 +346,15 @@ Deberías ver `strict-transport-security`, `content-security-policy`, `x-frame-o
 3. **Terminal interactivo**: valida los WebSockets y los timeouts largos.
 4. **Cerrar todas las sesiones** desde *Configuración → Seguridad y acceso*: comprueba que
    otros navegadores quedan fuera y el tuyo se conserva.
+5. *(Con OIDC)* **Renovación de sesión**: borra la cookie `k8dash_session` desde las
+   herramientas del navegador y recarga. Debes **entrar directamente**, sin ver la pantalla del
+   proveedor: eso confirma que el `refresh_token` está funcionando.
+6. *(Con OIDC)* **Cerrar sesión**: tras pulsar *Cerrar sesión* debe aparecer la pantalla de
+   acceso y **no** volver a entrar solo, aunque sigas autenticado en el IdP.
+7. *(Con OIDC)* **Cerrar todas las sesiones**: desde un segundo navegador con sesión iniciada,
+   ejecuta la acción en el primero. El segundo debe quedar en la pantalla de acceso y, al
+   pulsar el botón del proveedor, **el IdP debe pedirle credenciales de nuevo** (no entrar
+   directamente). Es la comprobación de que la revocación es efectiva.
 
 ---
 
@@ -300,7 +365,12 @@ Deberías ver `strict-transport-security`, `content-security-policy`, `x-frame-o
 - **Rotar credenciales**: cambia la contraseña local o rota el *client secret* de OIDC según
   tu política.
 - **Cerrar todas las sesiones** si sospechas que una cookie ha sido robada o si alguien deja
-  una sesión abierta en un equipo compartido.
+  una sesión abierta en un equipo compartido. Invalida también los `refresh_token` de OIDC y
+  **obliga a todos los navegadores a iniciar sesión manualmente** (el acceso silencioso queda
+  bloqueado hasta que el usuario se autentique de forma explícita), así que expulsa de verdad.
+- **Revisar bajas de personal**: con OIDC basta con deshabilitar la cuenta (o sacarla del grupo
+  permitido) en el IdP; la identidad se **revalida en cada renovación**, por lo que el acceso
+  se pierde sin tocar el dashboard.
 - **Auditar el RBAC** cuando cambien las necesidades del equipo.
 - **Repasar esta lista** tras cada actualización mayor de K8Dash.
 

@@ -233,7 +233,7 @@ curl -b cookies.txt -X DELETE \
 
 La sesión **se renueva sola** mientras usas el dashboard: cuando ha consumido más de la
 mitad de su vida, la siguiente petición reemite la cookie con fecha nueva. En la práctica
-esto significa que **solo se cierra tras 12 h de inactividad**, no cada 12 h de uso.
+esto significa que **solo se cierra tras 12h de inactividad**, no cada 12h de uso.
 
 ```bash
 # Sesiones más cortas
@@ -318,6 +318,37 @@ Además de validar `issuer`, `audience`, `nonce` y expiración, K8Dash ahora:
 > ⚠️ Ambas variables **reducen la seguridad**. Úsalas solo si tu proveedor lo obliga y
 > entiendes las implicaciones.
 
+### Renovación de la sesión en segundo plano
+
+Para que el usuario no se reencuentre con la pantalla del proveedor cada vez que caduca la
+sesión, K8Dash guarda el `refresh_token` del IdP y lo canjea por detrás cuando hace falta.
+
+| Aspecto | Cómo está protegido |
+|---------|---------------------|
+| **Almacenamiento** | Cookie `k8dash_oidc_rt` **cifrada y autenticada con AES-256-GCM**. La clave se deriva del secreto de sesión persistido en el Secret `k8dash-auth`, con separación de dominio respecto a la clave de firma de las cookies. |
+| **Acceso desde el navegador** | La cookie es **`HttpOnly`**: ningún JavaScript (ni un XSS) puede leerla. También es `SameSite=Lax` y `Secure` bajo HTTPS. |
+| **Manipulación** | AES-GCM autentica el contenido: cualquier alteración de un solo byte invalida la cookie. |
+| **Reutilización cruzada** | El token queda **atado al issuer y al Client ID** con los que se obtuvo: si cambias de proveedor o de cliente, se descarta en lugar de enviarse a otro IdP. |
+| **Revalidación** | En **cada renovación** se vuelve a verificar la firma del `id_token`, el `issuer`, la audiencia, la expiración y las **listas blancas** de emails/grupos. Una cuenta deshabilitada o expulsada de un grupo pierde el acceso instantáneamente. |
+| **Revocación** | *Cerrar todas las sesiones* invalida los `refresh_token` (van anclados al *epoch* de sesiones) **y marca los navegadores afectados para exigirles un inicio de sesión explícito**, de modo que el SSO silencioso no pueda readmitirlos. El *logout* hace lo mismo con el navegador actual. |
+| **Vida máxima** | `K8DASH_OIDC_REFRESH_TTL` (7 días por defecto) limita cuánto tiempo se acepta, con independencia de lo que diga el IdP. |
+| **Abuso del IdP** | Las renovaciones concurrentes se **serializan** y los fallos se recuerdan con *backoff*, evitando ráfagas de peticiones al proveedor. |
+
+| Variable | Por defecto | Descripción |
+|----------|-------------|-------------|
+| `K8DASH_OIDC_REFRESH` | `true` | Renovación en segundo plano con el `refresh_token`. `0` la desactiva (se vuelve al comportamiento anterior). |
+| `K8DASH_OIDC_REFRESH_TTL` | `168h` | Vida máxima local del `refresh_token`. `0` = sin límite propio (manda el IdP). |
+| `K8DASH_OIDC_SILENT_LOGIN` | `true` | Reintento SSO silencioso (`prompt=none`) antes de mostrar la pantalla de acceso. |
+
+> 🔒 **Endurecimiento recomendado:** combina un `K8DASH_SESSION_TTL` **corto** (4-8 h) con un
+> `K8DASH_OIDC_REFRESH_TTL` mayor. Así la cookie de sesión, que viaja en cada petición, 
+> tiene una ventana de uso reducida, mientras que la comodidad la aporta el `refresh_token`,
+> que **revalida la identidad contra el IdP** en cada uso.
+>
+> En entornos de máxima criticidad puedes desactivar ambos mecanismos
+> (`K8DASH_OIDC_REFRESH=0` y `K8DASH_OIDC_SILENT_LOGIN=0`) para forzar una autenticación
+> explícita en el IdP cada vez que caduque la sesión.
+
 Ver también: [Autenticación](Autenticacion).
 
 ---
@@ -328,7 +359,7 @@ El login está protegido en **dos niveles**:
 
 | Nivel | Umbral | Bloqueo |
 |-------|--------|---------|
-| **Por IP** | 5 intentos fallidos | 5 min, duplicándose en cada fallo posterior (hasta 24 h) |
+| **Por IP** | 5 intentos fallidos | 5 min, duplicándose en cada fallo posterior (hasta 24h) |
 | **Global por cuenta** | 15 fallos contra el mismo usuario desde **cualquier** origen | 5 min, duplicándose (hasta 1 h) |
 
 El segundo nivel cierra el vector de repartir el ataque entre muchas direcciones IP. Un
