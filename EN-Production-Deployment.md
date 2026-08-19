@@ -351,7 +351,7 @@ You should see `strict-transport-security`, `content-security-policy`, `x-frame-
 4. **Sign out all sessions** from *Settings → Security and access*: check that other browsers
    are logged out and yours is kept.
 5. *(With OIDC)* **Session renewal**: delete the `k8dash_session` cookie from the browser dev
-   tools and reload. You must **get straight in**, without seeing the provider screen — that
+   tools and reload. You must **get straight in**, without seeing the provider screen; that
    confirms the `refresh_token` is working.
 6. *(With OIDC)* **Sign out**: after clicking *Sign out* the login screen must appear and
    **not** log you straight back in, even if you are still authenticated at the IdP.

@@ -64,7 +64,7 @@ Tu IdP no está entregando un `refresh_token`. En la aplicación que has creado 
 **habilita el grant type `Refresh Token`** además de `Code` (suele venir
 desactivado por defecto, que es la causa más habitual).
 
-El scope `offline_access` —necesario en Entra ID, WSO2, Okta y Auth0— lo añade K8Dash
+El scope `offline_access` (necesario en Entra ID, WSO2, Okta y Auth0) lo añade K8Dash
 **automáticamente** si el *discovery* del IdP lo declara: no tienes que configurarlo.
 
 Los pasos exactos para cada proveedor están en [Autenticación](Autenticacion#-grant-types-que-hay-que-habilitar-en-el-idp).

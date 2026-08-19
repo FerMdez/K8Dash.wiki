@@ -61,7 +61,7 @@ Your IdP is not issuing a `refresh_token`. In the application you created at the
 **enable the `Refresh Token` grant type** alongside `Code` (it is
 disabled by default, which is by far the most common cause).
 
-The `offline_access` scope — required by Entra ID, WSO2, Okta and Auth0 — is added by K8Dash
+The `offline_access` scope (required by Entra ID, WSO2, Okta and Auth0) is added by K8Dash
 **automatically** when the IdP advertises it in its discovery document, so there is nothing to
 configure.
 

@@ -319,7 +319,7 @@ In every case, the **Redirect URI** to register is:
 
 - *Name:* `K8Dash`.
 - **Authorized redirect URLs:** `https://YOUR-DOMAIN/api/auth/oidc/callback`
-  *(exactly this one — no trailing slash, no query parameters)*.
+  *(exactly this one, no trailing slash, no query parameters)*.
 
 **2. Enable the grant types** ⚠️ **key step**
 

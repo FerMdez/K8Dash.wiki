@@ -335,7 +335,7 @@ K8Dash stores the IdP's `refresh_token` and exchanges it behind the scenes when 
 | `K8DASH_OIDC_SILENT_LOGIN` | `true` | Silent SSO retry (`prompt=none`) before showing the sign-in screen. |
 
 > 🔒 **Recommended hardening:** combine a **short** `K8DASH_SESSION_TTL` (4-8 h) with a longer
-> `K8DASH_OIDC_REFRESH_TTL`. That way the session cookie — the one travelling on every request —
+> `K8DASH_OIDC_REFRESH_TTL`. That way the session cookie (the one travelling on every request)
 > has a narrow window of usefulness, while convenience comes from the `refresh_token`, which
 > **re-validates the identity against the IdP** on every use.
 >
