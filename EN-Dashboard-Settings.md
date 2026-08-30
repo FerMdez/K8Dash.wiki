@@ -100,6 +100,20 @@ Given its importance and length, it has its own page:
 
 👉 **[Authentication (optional login)](EN-Authentication)**
 
+> ⚠️ **Manual save.** Unlike the rest of the configuration (which applies instantly),
+> **Security and access** changes are **not saved automatically**: because this is a critical
+> access configuration, you must edit the fields and press **“Save configuration”** at the end
+> of the section to apply them. While there are pending changes, an **“Unsaved changes”** badge
+> is shown next to the button. If a save does not apply, the reason (for example, a missing
+> **current password**) is shown next to the button itself.
+>
+> ℹ️ **Multiple replicas.** The access configuration is stored in a Kubernetes Secret
+> (`k8dash-auth`) shared by all dashboard replicas. Each pod keeps a short-lived cache and
+> refreshes it from the Secret, so a change saved on one pod propagates to the rest within a
+> few seconds. After pressing “Save configuration”, the dashboard re-reads the state **forcing
+> a refresh**, so you will see the value you just saved even if the load balancer serves you
+> from a different replica.
+
 ---
 
 ## ♻️ Reset

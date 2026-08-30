@@ -145,6 +145,46 @@ proxy/Ingress:
 
 ---
 
+## An error page appears: "Could not reach the identity provider" (OIDC)
+
+When access is configured with an **external provider (OIDC)** and you click
+**"Continue with your identity provider"** (or during the automatic sign-in retry), K8Dash
+needs to contact your IdP for discovery (`/.well-known/openid-configuration`). If that request
+**fails**, you will see an error page with the dashboard's look and feel, in your language, that **highlights the error code** (for example `503`), shows the **Issuer URL** and the
+**technical detail**, and offers a button to **copy** that information and another one to
+**try again**.
+
+> Access to the dashboard is **not broken**: the problem is in the communication with the IdP.
+
+**Likely causes and how to fix them:**
+
+- **The IdP is down or under maintenance** (`5xx` codes such as `502`/`503`). Wait for it to
+  recover or check the provider status. A `503` almost always comes from the IdP itself.
+- **The Issuer URL is wrong** or the discovery endpoint is not responding. In
+  *Settings → Security & access*, check that the **Issuer URL** is exactly the provider base
+  (without `/.well-known/...`) and open it in the browser to confirm it responds:
+
+  ```bash
+  curl -fsS https://your-idp.example.com/.well-known/openid-configuration | head
+  ```
+
+- **A network, DNS or firewall issue** between K8Dash and the IdP. From the pod/container:
+
+  ```bash
+  # Inside the cluster
+  kubectl -n k8dash exec deploy/k8dash -- wget -qO- https://your-idp.example.com/.well-known/openid-configuration
+  ```
+
+  If name resolution fails, check the cluster DNS (CoreDNS) or add a `NetworkPolicy` allowing
+  egress to the IdP.
+- **Invalid or untrusted TLS certificate** on the IdP. Use a certificate issued by a
+  recognised CA, or add the CA to the container trust store.
+
+Use the copy button on the error page to include the detail in any support request. See also
+[Authentication](EN-Authentication).
+
+---
+
 ## I got locked out after enabling the login
 
 If you forgot the password or your OIDC provider is not responding, start K8Dash with the

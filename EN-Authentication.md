@@ -627,6 +627,28 @@ be configured for the first time. You can remove the variable once the login is 
 
 ## OIDC troubleshooting
 
+### 🚧 Error page when signing in with OIDC
+
+When the OIDC flow **cannot even start** (K8Dash fails to fetch the IdP discovery when you
+click "Continue with your identity provider"), instead of a raw JSON the dashboard shows an
+**error page with its own look and feel**. All the content is **rendered on the server**, so it
+displays fully even though the strict CSP blocks inline scripts. The page:
+
+- Is shown in **Spanish or English**: the initial language is picked from the browser
+  (`Accept-Language`), defaulting to **English**, and a small script **re-translates** the page
+  to the language the user has saved in the dashboard (`localStorage`) if any (it may be empty
+  before signing in). It uses the dark theme by default (respecting `prefers-color-scheme` and
+  the saved theme if present).
+- **Highlights the relevant error code**: the status returned by the IdP (e.g. `503`) when it
+  is known, or the dashboard HTTP code (`502`/`503`) otherwise.
+- Shows the configured **Issuer URL** and the **technical detail** of the error, with a button
+  to **copy** all the information (useful to open a ticket) and another one to **try again**.
+
+The typical message `no se pudo iniciar OIDC: discovery OIDC devolvió estado 503`
+[could not start OIDC: OIDC discovery returned status 503] means that **the IdP itself**
+responded with a `503` (down or under maintenance). The likely causes are listed on the page
+itself and in [Troubleshooting](EN-Troubleshooting).
+
 > ℹ️ The error messages below are shown by the server in Spanish; the English meaning is given
 > in brackets.
 

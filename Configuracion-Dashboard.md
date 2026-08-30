@@ -100,6 +100,21 @@ importancia y extensión, tiene su propia página:
 
 👉 **[Autenticación (login opcional)](Autenticacion)**
 
+> ⚠️ **Guardado manual.** A diferencia del resto de la configuración (que se aplica al
+> instante), los cambios de **Seguridad y acceso** **no se guardan automáticamente**: por
+> tratarse de una configuración crítica de acceso, debes editar los campos y pulsar
+> **«Guardar configuración»** al final del apartado para aplicarlos. Mientras haya cambios
+> pendientes, aparece el distintivo **«Cambios sin guardar»** junto al botón. Si un guardado
+> no se aplica, el motivo (por ejemplo, falta la **contraseña actual**) se muestra junto al
+> propio botón.
+>
+> ℹ️ **Varias réplicas.** La configuración de acceso se guarda en un Secret de Kubernetes
+> (`k8dash-auth`), compartido por todas las réplicas del dashboard. Cada pod mantiene una
+> caché breve y la refresca desde el Secret, de modo que un cambio guardado en un pod se
+> propaga al resto en pocos segundos. Tras pulsar «Guardar configuración», el dashboard
+> vuelve a leer el estado **forzando la relectura**, por lo que verás el valor recién
+> guardado aunque el balanceador te atienda desde otra réplica.
+
 ---
 
 ## ♻️ Restablecer

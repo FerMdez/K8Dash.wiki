@@ -141,6 +141,47 @@ detrás de un proxy/Ingress:
 
 ---
 
+## Aparece una página de error "No se pudo conectar con el proveedor de identidad" (OIDC)
+
+Cuando el acceso está configurado con un **proveedor externo (OIDC)** y pulsas
+**«Continuar con el proveedor de identidad»** (o durante el reintento automático de inicio
+de sesión), K8Dash necesita contactar con tu IdP para el *discovery*
+(`/.well-known/openid-configuration`). Si esa petición **falla**, verás una página de error
+con el aspecto del dashboard, en tu idioma, que **destaca el código del error** (por
+ejemplo `503`), muestra el **Issuer URL** y el **detalle técnico**, y ofrece un botón para
+**copiar** esa información y otro para **reintentar**.
+
+> El acceso al dashboard **no está roto**: el problema está en la comunicación con el IdP.
+
+**Causas probables y cómo resolverlas:**
+
+- **El IdP está caído o en mantenimiento** (códigos `5xx` como `502`/`503`). Espera a que se
+  restablezca o revisa el estado del proveedor. Un `503` casi siempre viene del propio IdP.
+- **La Issuer URL es incorrecta** o el endpoint de *discovery* no responde. Comprueba en
+  *Configuración → Seguridad y acceso* que la **Issuer URL** es exactamente la base del
+  proveedor (sin `/.well-known/...`) y ábrela en el navegador para confirmar que responde:
+
+  ```bash
+  curl -fsS https://tu-idp.example.com/.well-known/openid-configuration | head
+  ```
+
+- **Problema de red, DNS o firewall** entre K8Dash y el IdP. Desde el propio pod/contenedor:
+
+  ```bash
+  # Dentro del cluster
+  kubectl -n k8dash exec deploy/k8dash -- wget -qO- https://tu-idp.example.com/.well-known/openid-configuration
+  ```
+
+  Si falla la resolución de nombres, revisa el DNS del cluster (CoreDNS) o añade una
+  `NetworkPolicy` que permita la salida hacia el IdP.
+- **Certificado TLS no válido o no de confianza** en el IdP. Usa un certificado emitido por
+  una CA reconocida, o añade la CA al almacén de confianza del contenedor.
+
+Copia el detalle con el botón de la página de error para incluirlo en cualquier consulta o
+incidencia. Ver también [Autenticación](Autenticacion).
+
+---
+
 ## Me he quedado bloqueado tras activar el login
 
 Si olvidaste la contraseña o tu proveedor OIDC no responde, arranca K8Dash con la variable de

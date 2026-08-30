@@ -633,6 +633,28 @@ esté activo.
 
 ## Solución de problemas de OIDC
 
+### 🚧 Página de error al iniciar sesión con OIDC
+
+Cuando el flujo OIDC **no puede ni siquiera arrancar** (K8Dash no consigue el *discovery* del
+IdP al pulsar «Continuar con el proveedor de identidad»), en lugar de un JSON crudo el
+dashboard muestra una **página de error con su mismo aspecto**. Todo el contenido se
+**renderiza en el servidor**, así que se ve completa aunque la CSP estricta bloquee scripts en
+línea. La página:
+
+- Se muestra en **español o inglés**: el idioma inicial se elige por el navegador
+  (`Accept-Language`), con **inglés por defecto**, y un pequeño script la **re-traduce** al
+  idioma que el usuario tenga guardado en el dashboard (`localStorage`) si existe (puede estar
+  vacío antes de iniciar sesión). Adopta el tema oscuro por defecto (respeta
+  `prefers-color-scheme` y el tema guardado si lo hay).
+- **Destaca el código de error** relevante: el estado devuelto por el IdP (p. ej. `503`)
+  cuando se conoce, o el código HTTP del dashboard (`502`/`503`) en caso contrario.
+- Muestra el **Issuer URL** configurado y el **detalle técnico** del error, con un botón para
+  **copiar** toda la información (útil para abrir una incidencia) y otro para **reintentar**.
+
+El mensaje típico `no se pudo iniciar OIDC: discovery OIDC devolvió estado 503` significa que
+**el propio IdP** respondió con un `503` (caído o en mantenimiento). Las causas probables se
+listan en la propia página y en [Solución de problemas](Solucion-de-Problemas).
+
 | Síntoma | Causa habitual / solución |
 |---------|---------------------------|
 | *"el emisor del token no coincide"* | La **Issuer URL** no coincide con el `iss` del token. Cópiala tal cual del *discovery* del IdP (respeta o quita la barra final según indique). |
