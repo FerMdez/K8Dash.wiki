@@ -84,6 +84,68 @@ El campo **Contraseña actual** aparece automáticamente en el formulario cuando
 activo es usuario y contraseña. Así, aunque alguien robara tu cookie de sesión, no podría
 cambiar tus credenciales ni dejarte fuera del dashboard.
 
+### 🔑 Verificación en dos pasos (2FA)
+
+Con el acceso por **usuario y contraseña** puedes añadir de forma **opcional** un **segundo
+factor de autenticación (2FA)**: además de la contraseña, al iniciar sesión se pide un código
+temporal generado por una app de tu móvil. Así, aunque alguien conozca tu contraseña, no podrá
+entrar sin ese código.
+
+**¿Qué es y para qué sirve?** Es un código de **6 dígitos que cambia cada 30 segundos**
+(estándar **TOTP**), generado por una aplicación de autenticación en tu teléfono. Es la
+protección recomendada para cuentas con acceso administrativo al cluster. Compatible con las
+apps más habituales:
+
+- **Google Authenticator**
+- **Microsoft Authenticator**
+- **Authy**
+- **1Password**, **Bitwarden**, y cualquier otra app compatible con TOTP.
+
+#### Cómo activarlo (paso a paso)
+
+1. Ve a **Configuración → Seguridad y acceso** y pulsa **«Activar 2FA»**.
+2. Abre tu app de autenticación y **escanea el código QR** que aparece. Si no puedes escanear,
+   introduce la **clave** mostrada de forma manual en la app (botón *Copiar clave*).
+3. La app empezará a mostrar un **código de 6 dígitos**. Escríbelo en el campo **Código de
+   verificación** y pulsa **«Activar 2FA»**.
+   - El dashboard **valida el código antes de activar** el 2FA, de modo que te aseguras de que
+     la app está bien configurada **antes** de aplicarlo (si el código es incorrecto, no se
+     activa nada).
+4. Se te mostrarán unos **códigos de respaldo**. ⚠️ **Guárdalos en un lugar seguro**: te
+   permitirán acceder al dashboard si **pierdes tu móvil o la app**. Puedes **copiarlos** o
+   **descargarlos** en ese momento. **Se muestran una sola vez** y no podrás volver a verlos.
+   Cada código de respaldo es de **un solo uso**.
+
+#### Cómo usarlo al iniciar sesión
+
+1. Introduce tu **usuario y contraseña** como siempre.
+2. Se te pedirá el **código de verificación**: ábrelo en tu app de autenticación y escríbelo.
+3. *(Opcional)* Marca **«No volver a solicitar el código en este dispositivo»** para que ese
+   navegador recuerde el equipo durante **30 días** y no te pida el 2FA en cada acceso. Útil en
+   tu ordenador personal; **no** lo marques en equipos compartidos.
+4. Si **perdiste tu móvil**, pulsa **«¿Has perdido tu dispositivo? Usa un código de respaldo»**
+   e introduce uno de los códigos que guardaste al activar el 2FA.
+
+#### Gestión posterior
+
+En **Configuración → Seguridad y acceso** (con el 2FA activado):
+
+| Acción | Descripción |
+|--------|-------------|
+| **Regenerar códigos de respaldo** | Genera un juego **nuevo** (los anteriores dejan de funcionar). Requiere tu **contraseña actual**. Se muestran una sola vez. |
+| **Desactivar 2FA** | Quita el segundo factor. Requiere tu **contraseña actual**. |
+
+> 🔒 El secreto se guarda en el `Secret` de Kubernetes junto al resto de la configuración de
+> acceso, y los **códigos de respaldo se almacenan hasheados** (nunca en claro), igual que la
+> contraseña. Al usar **«Cerrar todas las sesiones»** se invalidan también los dispositivos
+> recordados con «No volver a solicitar el código». Si **cambias el nombre de usuario**, el 2FA
+> se restablece (deberás volver a configurarlo con el usuario nuevo). El 2FA aplica **solo** al
+> modo usuario/contraseña; con **OIDC** el segundo factor lo gestiona tu proveedor de identidad.
+
+> 💡 **¿Perdiste el móvil y también los códigos de respaldo?** Como último recurso, un
+> administrador puede arrancar el dashboard con `K8DASH_AUTH_DISABLED=1` para acceder sin login
+> y reconfigurar el acceso (ver [Desactivar el login](#desactivar-el-login)).
+
 ---
 
 ## Método 2 - Proveedor externo (OIDC + OAuth2)

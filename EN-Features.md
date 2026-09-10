@@ -61,10 +61,11 @@ conditions and metrics.
 
 ## 🔐 Security
 
-- **Optional built-in authentication:** username/password (PBKDF2-HMAC-SHA256) or OIDC/OAuth2
-  with an external provider (verifying the `id_token` signature against the JWKS), brute-force
-  protection **per IP and per account**, sessions with expiry and automatic renewal, and
-  **global revocation** of all open sessions.
+- **Optional built-in authentication:** username/password (PBKDF2-HMAC-SHA256) —with optional
+  **two-step verification (2FA)** via TOTP (Google/Microsoft Authenticator) and **backup
+  codes**— or OIDC/OAuth2 with an external provider (verifying the `id_token` signature against
+  the JWKS), brute-force protection **per IP and per account**, sessions with expiry and
+  automatic renewal, and **global revocation** of all open sessions.
 - **Configurable server hardening:** custom **CORS** policy (origins, methods and headers),
   **security headers** (CSP, `X-Frame-Options`, `nosniff`, HSTS, `Referrer-Policy`,
   `Permissions-Policy`), **trusted proxies** for the `X-Forwarded-*` headers and **anti-CSRF**

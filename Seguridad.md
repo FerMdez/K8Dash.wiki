@@ -278,6 +278,18 @@ Así, aunque alguien te robe la cookie de sesión, no puede cambiar tus credenci
 dejarte fuera de tu propio dashboard. El campo aparece automáticamente en
 **Configuración → Seguridad y acceso**.
 
+### 🔑 Verificación en dos pasos (2FA)
+
+En el método **usuario y contraseña** puedes activar un **segundo factor (2FA)** opcional:
+además de la contraseña, al iniciar sesión se pide un código temporal de una app de
+autenticación (**Google Authenticator**, **Microsoft Authenticator**, Authy, etc.). Así, una
+contraseña filtrada **no basta** para entrar. Al activarlo se generan **códigos de respaldo**
+(de un solo uso, mostrados una única vez) para recuperar el acceso si pierdes el móvil, y puedes
+**recordar el dispositivo** para no volver a pedir el código en ese navegador durante 30 días.
+Es la protección recomendada para cuentas con acceso administrativo.
+
+> Pasos detallados en [Autenticación → Verificación en dos pasos (2FA)](Autenticacion#-verificación-en-dos-pasos-2fa).
+
 ### Token de configuración inicial
 
 Cuando la autenticación **aún no está configurada**, cualquiera con acceso de red podría

@@ -63,10 +63,11 @@ asociados, pods relacionados, condiciones y métricas.
 
 ## 🔐 Seguridad
 
-- **Autenticación integrada opcional:** usuario/contraseña (PBKDF2-HMAC-SHA256) u
-  OIDC/OAuth2 con proveedor externo (con verificación de la firma del `id_token` contra el
-  JWKS), protección contra fuerza bruta **por IP y por cuenta**, sesiones con caducidad y
-  renovación automática, y **revocación global** de todas las sesiones abiertas.
+- **Autenticación integrada opcional:** usuario/contraseña (PBKDF2-HMAC-SHA256) —con
+  **verificación en dos pasos (2FA)** opcional vía TOTP (Google/Microsoft Authenticator) y
+  **códigos de respaldo**— u OIDC/OAuth2 con proveedor externo (con verificación de la firma del
+  `id_token` contra el JWKS), protección contra fuerza bruta **por IP y por cuenta**, sesiones
+  con caducidad y renovación automática, y **revocación global** de todas las sesiones abiertas.
 - **Endurecimiento del servidor configurable:** política **CORS** a medida (orígenes,
   métodos y cabeceras), **cabeceras de seguridad** (CSP, `X-Frame-Options`, `nosniff`,
   HSTS, `Referrer-Policy`, `Permissions-Policy`), **proxies de confianza** para las

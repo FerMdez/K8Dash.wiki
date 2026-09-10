@@ -276,6 +276,18 @@ That way, even if somebody steals your session cookie, they cannot change your c
 lock you out of your own dashboard. The field appears automatically in
 **Settings → Security and access**.
 
+### 🔑 Two-step verification (2FA)
+
+With the **username and password** method you can enable an optional **second factor (2FA)**: in
+addition to your password, sign-in asks for a temporary code from an authenticator app
+(**Google Authenticator**, **Microsoft Authenticator**, Authy, etc.). That way, a leaked password
+is **not enough** to get in. Enabling it generates **backup codes** (single-use, shown only once)
+to recover access if you lose your phone, and you can **remember the device** so that browser does
+not ask for the code again for 30 days. It is the recommended protection for accounts with
+administrative access.
+
+> Detailed steps in [Authentication → Two-step verification (2FA)](EN-Authentication#-two-step-verification-2fa).
+
 ### Initial setup token
 
 When authentication is **not configured yet**, anyone with network access could enable it with
