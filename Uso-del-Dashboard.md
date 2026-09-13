@@ -83,6 +83,32 @@ En cada tabla puedes **buscar**, **ordenar por columna** y hacer clic en una fil
 
 ---
 
+## Búsqueda: modo ampliado y modo preciso
+
+El buscador de la barra superior (**Filtrar…**) filtra al instante la tabla de la sección
+activa. Dispone de un **conmutador** (icono de diana 🎯 a la derecha del cuadro) que permite
+elegir cómo se buscan las coincidencias:
+
+- **Búsqueda ampliada** (por defecto): coincide con **cualquier atributo** del recurso (nombre,
+  namespace, estado, imágenes, etiquetas, selectores, etc.). Es la más flexible, pero puede
+  devolver resultados que solo mencionan el término en algún campo secundario de su
+  configuración.
+- **Búsqueda precisa** (conmutador activado, icono resaltado): filtra **solo por los atributos
+  clave** del recurso: su **nombre** y su **namespace**. Ideal cuando conoces el nombre exacto
+  (o parte de él) y no quieres "ruido".
+
+> **Ejemplo:** en la sección de **Pods**, buscar `fermdez` en modo *ampliado* puede mostrar
+> varios pods que incluyen esa palabra en algún atributo de su configuración. En modo *preciso*
+> solo aparecerá el pod cuyo **nombre** la contiene (p. ej. `fermdez-dc64c575b-wzt5h`).
+
+El modo elegido se **recuerda entre sesiones** en tu navegador: si activas la búsqueda precisa,
+seguirá activa la próxima vez que abras el dashboard, hasta que vuelvas a cambiarla.
+
+> También puedes combinar varios términos (todos deben coincidir) y **excluir** con un guion:
+> `-Running` deja fuera lo que contenga "Running".
+
+---
+
 ## Advertencias contextuales
 
 Los eventos de tipo *Warning* recientes se **agrupan por objeto** y se muestran como

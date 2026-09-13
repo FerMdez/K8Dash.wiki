@@ -80,6 +80,31 @@ panel**.
 
 ---
 
+## Search: broad and precise modes
+
+The search box in the top bar (**Filter…**) instantly filters the table of the active section.
+It includes a **toggle** (bullseye icon 🎯 on the right of the box) that lets you choose how
+matches are found:
+
+- **Broad search** (default): matches **any attribute** of the resource (name, namespace,
+  status, images, labels, selectors, etc.). It is the most flexible option, but it may return
+  results that only mention the term in some secondary configuration field.
+- **Precise search** (toggle enabled, icon highlighted): filters **only by the resource's key
+  attributes**: its **name** and its **namespace**. Ideal when you know the exact name (or part
+  of it) and want to avoid noise.
+
+> **Example:** in the **Pods** section, searching `fermdez` in *broad* mode may show several
+> pods that include that word in some attribute of their configuration. In *precise* mode only
+> the pod whose **name** contains it will appear (e.g. `fermdez-dc64c575b-wzt5h`).
+
+The selected mode is **remembered across sessions** in your browser: if you enable precise
+search, it stays enabled the next time you open the dashboard, until you switch it back.
+
+> You can also combine several terms (all must match) and **exclude** with a leading dash:
+> `-Running` filters out anything containing "Running".
+
+---
+
 ## Contextual warnings
 
 Recent *Warning* events are **grouped per object** and shown as badges in the pods and workloads
