@@ -2,6 +2,8 @@
 
 **🌐 Idioma:** Español · [English](EN-Home)
 
+[![Sponsor](https://img.shields.io/badge/Sponsor-FerMdez-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/FerMdez)
+
 Bienvenido a la Wiki oficial de **K8Dash**, un dashboard web **moderno, rápido y ligero**
 para clusters de Kubernetes: una alternativa al *Kubernetes Dashboard* oficial con una
 interfaz mejorada, métricas en tiempo real y un único binario sin dependencias externas.
@@ -65,6 +67,18 @@ Para el resto de escenarios (Kubernetes, binario, autenticación, etc.), sigue l
 ### Ayuda
 - 🩺 [Solución de problemas](Solucion-de-Problemas) - errores comunes y cómo resolverlos.
 - ❓ [Preguntas frecuentes (FAQ)](FAQ) - dudas habituales.
+
+---
+
+## 💖 Apoya el proyecto
+
+K8Dash es un proyecto **gratuito** que desarrollo y mantengo en mi tiempo libre. Si te
+resulta útil y quieres ayudar a que siga evolucionando (nuevas funcionalidades, correcciones
+y documentación), puedes hacerlo mediante **GitHub Sponsors**:
+
+[![Patrocinar en GitHub](https://img.shields.io/badge/💖%20Patrocinar%20en%20GitHub-FerMdez-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/FerMdez)
+
+¡Cualquier aportación, por pequeña que sea, es enormemente apreciada!
 
 ---
 

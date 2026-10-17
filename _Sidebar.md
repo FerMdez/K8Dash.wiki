@@ -8,6 +8,9 @@
 - [🇪🇸 k8dash.fermdez.net/docs/es](https://k8dash.fermdez.net/docs/es/)
 - [🇬🇧 k8dash.fermdez.net/docs/en](https://k8dash.fermdez.net/docs/en/)
 
+**💖 Patrocinar / Sponsor**
+- [![Sponsor](https://img.shields.io/badge/Sponsor-FerMdez-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/FerMdez)
+
 ---
 
 #### 🇪🇸 Español
